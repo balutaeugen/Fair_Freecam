@@ -1,7 +1,7 @@
 [freecam.msg]
-enabled = "تم تفعيل فري كام."
-disabled = "تم تعطيل فري كام."
-invalidRegex = "ريجكس غير صالح: %s"
+enabled = "تم تفعيل Fair Freecam."
+disabled = "تم تعطيل Fair Freecam."
+invalidRegex = "تعبير نمطي غير صالح: %s"
 
   [freecam.msg.tripod]
   open = "فتح الكاميرا %s"
@@ -9,4 +9,4 @@ invalidRegex = "ريجكس غير صالح: %s"
   reset = "إعادة تعيين الكاميرا %s"
 
   [freecam.msg.restricted]
-  server = "فري كام مقيد على الخادم الحالي (%s)."
+  server = "استخدام Fair Freecam مقيّد على الخادم الحالي (%s)."

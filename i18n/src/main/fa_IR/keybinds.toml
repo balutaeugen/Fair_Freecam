@@ -1,8 +1,8 @@
 [key.category.freecam]
-controls = "فری کم"
+controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "استفاده از فری کم"
+toggle = "روشن یا خاموش کردن Fair Freecam"
 
   [key.freecam.controlPlayer]
   toggle = "هدایت بازیکن"
@@ -12,6 +12,3 @@ toggle = "استفاده از فری کم"
 
   [key.freecam.config]
   open = "تنظیم رابط کاربری"
-
-  [key.freecam.outlinePlayer]
-  toggle = "پخش‌کننده طرح کلی را تغییر دهید"

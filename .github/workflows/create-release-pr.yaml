@@ -3,13 +3,18 @@ on:
   workflow_call:
     secrets:
       FREECAM_CI_APP_PRIVATE_KEY:
-        required: false # Falls back to `github.token`, e.g. on forks
+        required: false # Falls back to UPSTREAM_SYNC_TOKEN
+      UPSTREAM_SYNC_TOKEN:
+        required: false
 
 jobs:
   create:
     name: Create
     runs-on: ubuntu-slim
     timeout-minutes: 10
+    concurrency:
+      group: fair-freecam-release
+      cancel-in-progress: false
 
     permissions:
       # Use the same permissions as the freecam-ci app,
@@ -28,13 +33,19 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
+      - name: Require a token that triggers CI
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "::error::Configure UPSTREAM_SYNC_TOKEN or the CI GitHub App"; exit 1; }
+
       - name: Checkout Repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: true
-          token: ${{ steps.app-token.outputs.token || github.token }}
+          token: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
 
       - name: Get GitHub App User ID
         id: app-id
@@ -92,18 +103,39 @@ jobs:
           new_content = content.replace(old_base, new_base, 1)
           cfg.write_text(new_content, encoding="utf-8")
 
+      - name: Check existing release PR
+        id: existing
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          count="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "release/$GITHUB_REF_NAME" --state open --json number --jq length)"
+          echo "open=$count" >> "$GITHUB_OUTPUT"
+
       - name: Create release branch
+        if: steps.existing.outputs.open == '0'
         run: git switch -c "release/$GITHUB_REF_NAME"
 
-      - name: Cut release
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+      - name: Calculate calendar version
+        if: steps.existing.outputs.open == '0'
+        id: version
         run: |
-          knope bump-version --verbose
+          version="$(bash ci/next-calendar-version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cut calendar-version release
+        if: steps.existing.outputs.open == '0'
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          knope bump-version --override-version "$VERSION" --verbose
 
       - name: Create release PR
+        if: steps.existing.outputs.open == '0'
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
         run: |
-          git push --force --set-upstream origin "release/$GITHUB_REF_NAME"
+          branch="release/$GITHUB_REF_NAME"
+          expected="$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)"
+          git push --force-with-lease="refs/heads/$branch:$expected" --set-upstream origin "$branch"
           knope create-pr --verbose

@@ -20,10 +20,10 @@ public class GameRendererMixin {
         }
     }
 
-    // Disables block outlines when allowInteract is disabled.
+    // Disables block outlines while controlling the camera.
     @Inject(method = "shouldRenderBlockOutline", at = @At("HEAD"), cancellable = true)
     private void onShouldRenderBlockOutline(CallbackInfoReturnable<Boolean> cir) {
-        if (Freecam.isEnabled() && !Freecam.isPlayerControlEnabled() && ModConfig.get().shouldPreventInteractions()) {
+        if (Freecam.isEnabled() && !Freecam.isPlayerControlEnabled()) {
             cir.setReturnValue(false);
         }
     }

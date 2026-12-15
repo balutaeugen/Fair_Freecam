@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "Options pour la caméra libre"
+title = "Options de Fair Freecam"
 
   [freecam.config.gui.fallback]
   title = "Interface de configuration non disponible."
@@ -29,42 +29,6 @@ tooltip = "Comment la caméra se déplace."
     label = "Vitesse verticale"
     tooltip = "La vitesse verticale de la caméra libre."
 
-[freecam.config.collision]
-label = "Collisions"
-tooltip = "Les blocs que vous pouvez traverser en caméra libre."
-
-  [freecam.config.collision.ignoreAll]
-  label = "Ignorer toutes les collisions"
-  "tooltip[0]" = "Permets de traverser tous les blocs en caméra libre."
-  "tooltip[1]" = "§eRemplace les paramètres précédents."
-
-  [freecam.config.collision.ignoreTransparent]
-  label = "Ignorer les blocs transparents"
-  tooltip = "Permets de traverser les blocs transparents avec la caméra libre."
-
-  [freecam.config.collision.ignoreOpenable]
-  label = "Ignorer les blocs ouvrables"
-  tooltip = "Permets de traverser les portes/portillons/trappes en caméra libre."
-
-  [freecam.config.collision.ignoreCustom]
-  label = "Liste personnalisée"
-  tooltip = "Permets de traverser certains blocs spécifiques en caméra libre."
-
-[freecam.config.collision.whitelist.ids]
-label = "Ignorer des IDs :"
-"tooltip[0]" = "Utilisez l'id d'un bloc, comme \"grass_block\"."
-"tooltip[1]" = 'Si le namespace est omis, "minecraft:" est utilisé.'
-
-[freecam.config.collision.whitelist.patterns]
-label = "Ignorer des expressions régulières :"
-"tooltip[0]" = "Utilisez la syntaxe des expressions régulières."
-"tooltip[1]" = "L'expression régulière se compare avec l'identifiant complet du bloc, par exemple \"minecraft:grass_block\"."
-
-  [freecam.config.collision.alwaysCheck]
-  label = "Toujours vérifier la collision initiale"
-  "tooltip[0]" = "Si §7Perspective initiale§r doit vérifier les"
-  "tooltip[1]" = "collisions, même en utilisant §7Ignorer toutes les collisions§r."
-
 [freecam.config.visual]
 label = "Visuels"
 tooltip = "L'apparence de la caméra libre."
@@ -85,19 +49,6 @@ tooltip = "L'apparence de la caméra libre."
   label = "Afficher la main"
   tooltip = "Si vous pouvez voir votre main dans la caméra libre."
 
-  [freecam.config.visual.fullBright]
-  label = "Luminosité maximum"
-  tooltip = "Augmente la luminosité en caméra libre."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Afficher le brouillard de submersion"
-  tooltip = "Si vous pouvez voir le brouillard sous la lave, l'eau, etc. en caméra libre."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Lecteur de contour"
-  "tooltip[0]" = "Appliquez un contour à votre joueur en activant Freecam."
-  "tooltip[1]" = 'Le contour peut également être contrôlé en utilisant la touche "Toggle Player Outline".'
-
 [freecam.config.utility]
 label = "Utilitaires"
 tooltip = "Utilitaires pour la caméra libre."
@@ -109,18 +60,7 @@ tooltip = "Utilitaires pour la caméra libre."
   [freecam.config.utility.freezePlayer]
   label = "Geler le joueur"
   "tooltip[0]" = "Empêche les mouvements du joueur quand la caméra libre est activé."
-  "tooltip[1]" = "§cAVERTISSEMENT : Déconseillé en multijoueur."
-
-[freecam.config.utility.interact.allow]
-label = "Autoriser les interactions"
-"tooltip[0]" = "Si vous pouvez interagir avec les blocs/entités pendant la caméra libre."
-"tooltip[1]" = "§cAVERTISSEMENT : Déconseillé en multijoueur."
-
-[freecam.config.utility.interact.mode]
-label = "Mode d'interaction"
-tooltip = "La source de l'interaction avec les blocs/entités."
-CAMERA = "Caméra"
-PLAYER = "Joueur"
+  "tooltip[1]" = "Uniquement en solo (indisponible en LAN ou sur les serveurs distants)."
 
 [freecam.config.servers]
 label = "Multijoueurs"
@@ -145,7 +85,7 @@ label = "Notifications"
 tooltip = "Afficher ou cacher les notifications."
 
   [freecam.config.notification.freecam]
-  label = "Notifications de la caméra libre"
+  label = "Notifications de Fair Freecam"
   tooltip = "Vous avertit lorsque vous entrez ou sortez de la caméra libre."
 
   [freecam.config.notification.tripod]

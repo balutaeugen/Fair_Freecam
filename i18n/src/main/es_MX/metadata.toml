@@ -1,2 +1,2 @@
 [freecam.mod]
-description = "Un mod de cámara libre altamenta personalizable."
+description = "Un mod de cámara libre que respeta las colisiones, sin atravesar bloques, iluminación máxima ni interacciones desde la cámara."

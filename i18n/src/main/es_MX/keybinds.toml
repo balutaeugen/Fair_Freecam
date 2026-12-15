@@ -1,8 +1,8 @@
 [key.category.freecam]
-controls = "Freecam"
+controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "Alternar Freecam"
+toggle = "Activar o desactivar Fair Freecam"
 
   [key.freecam.controlPlayer]
   toggle = "Controlar Jugador"
@@ -12,6 +12,3 @@ toggle = "Alternar Freecam"
 
   [key.freecam.config]
   open = "GUI de configuración"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Activar Resalte en el Jugador"

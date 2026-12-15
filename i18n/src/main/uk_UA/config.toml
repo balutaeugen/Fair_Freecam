@@ -1,12 +1,12 @@
 [freecam.config.gui]
-title = "Параметри Freecam"
+title = "Налаштування Fair Freecam"
 
   [freecam.config.gui.fallback]
   title = "Налаштування графічного інтерфейсу недоступне."
 
 [freecam.config.controls]
 label = "Призначення клавіш"
-tooltip = "Призначення клавіш Freecam."
+tooltip = "Призначення клавіш Fair Freecam."
 
 [freecam.config.movement]
 label = "Параметри руху"
@@ -29,42 +29,6 @@ tooltip = "Як рухається камера."
     label = "Вертикальна швидкість"
     tooltip = "Вертикальна швидкість вільної камери."
 
-[freecam.config.collision]
-label = "Параметри зіткнення"
-tooltip = "Крізь які блоки ви можете пересуватися в режимі вільної камери."
-
-  [freecam.config.collision.ignoreAll]
-  label = "Ігнорувати всі зіткнення"
-  "tooltip[0]" = "Дозволяє пересуватися крізь усі блоки в режимі вільної камери."
-  "tooltip[1]" = "§eПеревизначає вищевказані налаштування."
-
-  [freecam.config.collision.ignoreTransparent]
-  label = "Ігнорувати прозорі блоки"
-  tooltip = "Дозволяє пересуватися крізь прозорі блоки в режимі вільної камери."
-
-  [freecam.config.collision.ignoreOpenable]
-  label = "Ігнорувати блоки, що відкриваються"
-  tooltip = "Дозволяє пересуватися крізь двері, люки та хвіртки в режимі вільної камери"
-
-  [freecam.config.collision.ignoreCustom]
-  label = "Користувацький список винятків"
-  tooltip = "Дозволяє пересуватися крізь певні блоки в режимі вільної камери."
-
-[freecam.config.collision.whitelist.ids]
-label = "Ігнорувати ідентифікатори"
-"tooltip[0]" = 'Використовуйте ідентифікатор блоку, наприклад, "grass_block".'
-"tooltip[1]" = 'Якщо простір імен опущений, передбачено "minecraft:".'
-
-[freecam.config.collision.whitelist.patterns]
-label = "Ігнорувати регулярні вирази"
-"tooltip[0]" = "Використовуйте синтаксис регулярних виразів."
-"tooltip[1]" = 'Відповідає повному ідентифікатору блоку, наприклад "minecraft:grass_block".'
-
-  [freecam.config.collision.alwaysCheck]
-  label = "Завжди перевіряти початкову колізію"
-  "tooltip[0]" = "Чи потрібно в §7Початковій перспективі§r перевіряти на наявність"
-  "tooltip[1]" = "колізії, навіть при використанні §7Ігнорувати всю колізію§r."
-
 [freecam.config.visual]
 label = "Параметри вигляду"
 tooltip = "Вигляд freecam."
@@ -85,22 +49,9 @@ tooltip = "Вигляд freecam."
   label = "Показувати руку"
   tooltip = "Чи видно вашу руку в режимі вільної камери."
 
-  [freecam.config.visual.fullBright]
-  label = "Максимальна яскравість"
-  tooltip = "Збільшує яскравість в режимі вільної камери."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Показувати ефект занурення"
-  tooltip = "Чи будете ви бачити туман під водою, у лаві або в сипкому снігу."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Автоматичний окреслювач гравця"
-  "tooltip[0]" = "Застосовує контур до вашого гравця під час активації вільної камери."
-  "tooltip[1]" = 'Контуром також можна керувати за допомогою прив’язки клавіш "Перемикач контур гравця".'
-
 [freecam.config.utility]
 label = "Параметри корисности"
-tooltip = "Покращення Freecam."
+tooltip = "Покращення Fair Freecam."
 
   [freecam.config.utility.disableOnDamage]
   label = "Вимкнути при отриманні шкоди"
@@ -109,18 +60,7 @@ tooltip = "Покращення Freecam."
   [freecam.config.utility.freezePlayer]
   label = "Заморозити гравця"
   "tooltip[0]" = "Запобігає переміщенню гравця під час активної вільної камери."
-  "tooltip[1]" = "§ПОПЕРЕДЖЕННЯ: Не рекомендується використовувати в багатокористувацькій грі."
-
-[freecam.config.utility.interact.allow]
-label = "Дозволити взаємодію"
-"tooltip[0]" = "Чи можна взаємодіяти з блоками / сутностями в режимі вільної камери."
-"tooltip[1]" = "§ПОПЕРЕДЖЕННЯ: Не рекомендується використовувати в багатокористувацькій грі."
-
-[freecam.config.utility.interact.mode]
-label = "Режим взаємодії"
-tooltip = "Джерело взаємодії між блоком/сутністю."
-CAMERA = "Камера"
-PLAYER = "Гравець"
+  "tooltip[1]" = "Лише в одиночній грі (недоступно в локальній мережі та на віддалених серверах)."
 
 [freecam.config.servers]
 label = "Параметри багатокористувацької гри"
@@ -145,7 +85,7 @@ label = "Параметри сповіщень"
 tooltip = "Показати або приховати сповіщення."
 
   [freecam.config.notification.freecam]
-  label = "Сповіщення Freecam"
+  label = "Сповіщення Fair Freecam"
   tooltip = "Сповіщає вас, коли ви входите/виходите з режиму вільної камери."
 
   [freecam.config.notification.tripod]

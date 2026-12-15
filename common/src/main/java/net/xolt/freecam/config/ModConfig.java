@@ -1,6 +1,5 @@
 package net.xolt.freecam.config;
 
-import net.minecraft.world.level.block.Block;
 import net.xolt.freecam.Freecam;
 import net.xolt.freecam.config.controller.BasicConfigController;
 import net.xolt.freecam.config.controller.ConfigController;
@@ -49,12 +48,6 @@ public interface ModConfig {
 
     double getVerticalSpeed();
 
-    boolean ignoreAllCollision();
-
-    boolean shouldCheckInitialCollision();
-
-    boolean ignoreCollisionWith(Block block);
-
     Perspective getInitialPerspective();
 
     boolean shouldShowPlayer();
@@ -69,29 +62,18 @@ public interface ModConfig {
         return !shouldShowHand();
     }
 
-    boolean isFullBrightEnabled();
-
-    boolean shouldShowSubmersionFog();
-
-    default boolean shouldHideSubmersionFog() {
-        return !shouldShowSubmersionFog();
-    }
-
     boolean shouldDisableOnDamage();
 
+    static boolean isFreezePlayerAvailable() {
+        var server = MC.getSingleplayerServer();
+        return net.xolt.freecam.config.model.FairRestrictions.canFreezePlayer(server != null, server != null && server.isPublished());
+    }
+
     boolean shouldFreezePlayer();
-
-    boolean shouldPreventInteractions();
-
-    boolean allowInteractionsFromCamera();
-
-    boolean allowInteractionsFromPlayer();
 
     boolean isRestrictedOnServer(String serverIp);
 
     boolean shouldNotifyFreecam();
 
     boolean shouldNotifyTripod();
-
-    boolean shouldOutlinePlayer();
 }

@@ -9,22 +9,16 @@
   },
   "client": [
     "AvatarRendererMixin",
-    "BlockStateBaseMixin",
     "CameraMixin",
     "ClientPacketListenerMixin",
-    //? if >=1.21.11
-    "EnablePlayerOutlineMixin",
     "EntityMixin",
     "EntityRenderDispatcherMixin",
     "FirstPersonHandRotationMixin",
     "FirstPersonHandShadingMixin",
-    "FullBrightMixin",
     "GameRendererMixin",
     "HitTargetSourceMixin",
     "HudItemOverlayMixin",
     "HudPlayerMixin",
-    //? if >=26.4-0
-    "InBlockOverlayMixin",
     "IrisHandRendererMixin",
     "KeyboardInputMixin",
     "KeyMappingMixin",

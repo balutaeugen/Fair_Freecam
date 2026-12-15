@@ -27,6 +27,10 @@ jobs:
         with:
           sparse-checkout: |
             ci
+            common/src/main
+            config/src/main
+            cloth-config/src/main
+            i18n/src/main
             CHANGELOG.md
             metadata.toml
             .editorconfig
@@ -43,6 +47,9 @@ jobs:
 
       - name: Check CI
         run: npm test
+
+      - name: Test release and Fair Freecam restrictions
+        run: python3 -m unittest discover -s ci -p 'test_*.py'
 
       - name: Lint changelog
         run: node ci/src/lint_changelog.ts
@@ -64,4 +71,4 @@ jobs:
           persist-credentials: false
 
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@v0.9.2
+        uses: zizmorcore/zizmor-action@v0.6.4

@@ -1,6 +1,6 @@
 [freecam.msg]
-enabled = "Свободная камера включена."
-disabled = "Freecam выключен."
+enabled = "Fair Freecam включён."
+disabled = "Fair Freecam выключен."
 invalidRegex = "Недопустимое регулярное выражение: %s"
 
   [freecam.msg.tripod]
@@ -9,4 +9,4 @@ invalidRegex = "Недопустимое регулярное выражение
   reset = "Сбросить камеру %s"
 
   [freecam.msg.restricted]
-  server = "Свободная камера недоступна на этом сервере (%s)."
+  server = "Использование Fair Freecam ограничено на текущем сервере (%s)."

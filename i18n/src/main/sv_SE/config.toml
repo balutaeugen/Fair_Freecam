@@ -1,12 +1,12 @@
 [freecam.config.gui]
-title = "Freecam-inställningar"
+title = "Inställningar för Fair Freecam"
 
   [freecam.config.gui.fallback]
   title = "Konfigurationsmeny ej tillgänglig."
 
 [freecam.config.controls]
 label = "Tangentbindningar"
-tooltip = "Freecam-tangentbindningar."
+tooltip = "Fair Freecam-tangentbindningar."
 
 [freecam.config.movement]
 label = "Rörelsealternativ"
@@ -29,42 +29,6 @@ tooltip = "Hur kameran rör sig."
     label = "Vertikal hastighet"
     tooltip = "Den vertikala hastigheten av freecam."
 
-[freecam.config.collision]
-label = "Kollisionsalternativ"
-tooltip = "Vilka block du kan resa igenom i freecam."
-
-  [freecam.config.collision.ignoreAll]
-  label = "Ignorera alla kollisioner"
-  "tooltip[0]" = "Tillåter att resa genom alla block i freecam."
-  "tooltip[1]" = "§eÅsidosätter ovanstående inställningar."
-
-  [freecam.config.collision.ignoreTransparent]
-  label = "Ignorera genomskinliga block"
-  tooltip = "Tillåter att resa genom genomskinliga block i freecam."
-
-  [freecam.config.collision.ignoreOpenable]
-  label = "Ignorera öppningsbara block"
-  tooltip = "Gör det möjligt att färdas genom dörrar/falluckor/portar i freecam."
-
-  [freecam.config.collision.ignoreCustom]
-  label = "Anpassad Ignorera Lista"
-  tooltip = "Tillåter att resa genom specifika block i freecam."
-
-[freecam.config.collision.whitelist.ids]
-label = "Ignorera ID"
-"tooltip[0]" = 'Använd block-id, t.ex. "grass_block".'
-"tooltip[1]" = 'Om namnrymden utelämnas antas "minecraft:".'
-
-[freecam.config.collision.whitelist.patterns]
-label = "Ignorera vanliga uttryck"
-"tooltip[0]" = "Använd syntaxen för reguljära uttryck."
-"tooltip[1]" = 'Matchade mot hela block-id, t.ex. "minecraft:grass_block".'
-
-  [freecam.config.collision.alwaysCheck]
-  label = "Kontrollera alltid den initiala kollisionen"
-  "tooltip[0]" = "Huruvida initiala perspektiv§r ska kolla efter"
-  "tooltip[1]" = "kollision, även när du använder §7Ignorera All Collision§r."
-
 [freecam.config.visual]
 label = "Visuella Alternativ"
 tooltip = "Utseendet på freecam."
@@ -85,22 +49,9 @@ tooltip = "Utseendet på freecam."
   label = "Visa hand"
   tooltip = "Om du kan se din hand i freecam."
 
-  [freecam.config.visual.fullBright]
-  label = "Full Ljusstyrka"
-  tooltip = "Ökar ljusstyrkan i freecam."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Visa nedsänkt Dimma"
-  tooltip = "Oavsett om du ser en dimma ligga under vattnet, i lava eller pulveriserad snö."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Konturera spelare"
-  "tooltip[0]" = "Applicera en kontur till din spelare när du aktiverar Freecam."
-  "tooltip[1]" = 'Konturen kan också styras med knappsatsen "Toggle Player Outline".'
-
 [freecam.config.utility]
 label = "Alternativ för verktyg"
-tooltip = "Freecam förbättringar."
+tooltip = "Fair Freecam förbättringar."
 
   [freecam.config.utility.disableOnDamage]
   label = "Inaktivera vid skada"
@@ -109,18 +60,7 @@ tooltip = "Freecam förbättringar."
   [freecam.config.utility.freezePlayer]
   label = "Frys spelaren"
   "tooltip[0]" = "Förhindrar spelarens rörelse medan freecam är aktiv."
-  "tooltip[1]" = "§cVARNING: Flerspelaranvändning rekommenderas inte."
-
-[freecam.config.utility.interact.allow]
-label = "Tillåt interaktion"
-"tooltip[0]" = "Om du kan interagera med block/enheter i freecam."
-"tooltip[1]" = "§cVARNING: Flerspelaranvändning rekommenderas inte."
-
-[freecam.config.utility.interact.mode]
-label = "Interaktionsläge"
-tooltip = "Källan till interaktioner mellan block/entitet."
-CAMERA = "Kamera"
-PLAYER = "Spelare"
+  "tooltip[1]" = "Endast i enspelarläge (inte tillgängligt via LAN eller på fjärrservrar)."
 
 [freecam.config.servers]
 label = "Flerspelaralternativ"
@@ -145,7 +85,7 @@ label = "Aviseringsalternativ"
 tooltip = "Visa eller dölj aviseringar."
 
   [freecam.config.notification.freecam]
-  label = "Freecam aviseringar"
+  label = "Aviseringar från Fair Freecam"
   tooltip = "Meddelar dig när du går in/avslutar freecam."
 
   [freecam.config.notification.tripod]

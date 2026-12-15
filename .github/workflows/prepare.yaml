@@ -68,38 +68,17 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
 
     steps:
-      - name: Checkout required files
-        if: contains(env.scopes, 'node')
+      - name: Check out CI scripts and build inputs
         uses: actions/checkout@v7
         with:
-          ref: >
-            ${{
-              github.event_name == 'pull_request' &&
-              github.event.pull_request.head.sha ||
-              github.sha
-            }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           sparse-checkout: |
             ci
-            package.json
-            package-lock.json
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      # Checkout PR metadata separately to support pull_request_target.
-      # Trusted CI tooling will deserialize these files as arbitrary user input.
-      - name: Checkout PR metadata
-        uses: actions/checkout@v7
-        with:
-          # We intentionally fetch untrusted user input here.
-          allow-unsafe-pr-checkout: true
-          ref: >
-            ${{
-              github.event.pull_request.head.sha ||
-              github.sha
-            }}
-          sparse-checkout: |
             metadata.toml
             stonecutter.settings.toml
+            package.json
+            package-lock.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -164,6 +143,17 @@ jobs:
               core.notice(`${tag} not published — creating release`)
               core.setOutput("unreleased", "true")
             }
+
+      - name: Validate PR calendar version
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
+        run: python3 ci/calendar_version.py validate-pr --base "$BASE" --head "$HEAD"
+
+      - name: Reject outdated push release
+        if: github.event_name == 'push' && steps.check_release.outputs.unreleased == 'true'
+        run: python3 ci/calendar_version.py guard
 
       - name: Generate build matrix
         id: matrix

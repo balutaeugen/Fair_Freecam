@@ -1,8 +1,8 @@
 [key.category.freecam]
-controls = "Freecam"
+controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "Attiva/Disattiva la freecam"
+toggle = "Attiva o disattiva Fair Freecam"
 
   [key.freecam.controlPlayer]
   toggle = "Controlla il giocatore"
@@ -12,6 +12,3 @@ toggle = "Attiva/Disattiva la freecam"
 
   [key.freecam.config]
   open = "GUI di Configurazione"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Attiva/Disattiva Riproduttore Contorno"

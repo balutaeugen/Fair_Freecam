@@ -1,8 +1,8 @@
 [key.category.freecam]
-controls = "Freecam"
+controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "Växla till Freecam"
+toggle = "Slå på eller av Fair Freecam"
 
   [key.freecam.controlPlayer]
   toggle = "Kontrollera Spelare"
@@ -12,6 +12,3 @@ toggle = "Växla till Freecam"
 
   [key.freecam.config]
   open = "Konfigurationsgränssnitt"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Växla konturspelare"

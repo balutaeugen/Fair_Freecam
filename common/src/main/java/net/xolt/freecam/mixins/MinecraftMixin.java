@@ -2,7 +2,7 @@ package net.xolt.freecam.mixins;
 
 import net.minecraft.client.Minecraft;
 import net.xolt.freecam.Freecam;
-import net.xolt.freecam.config.ModConfig;
+import net.xolt.freecam.config.model.FairRestrictions;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,7 +16,7 @@ import static net.xolt.freecam.config.ModBindings.KEY_TRIPOD_RESET;
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
 
-    // Prevents attacks when allowInteract is disabled.
+    // Prevents attacks while controlling the camera.
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     //~ if >1.17.1 CallbackInfo -> 'CallbackInfoReturnable<Boolean>'
     private void onDoAttack(CallbackInfoReturnable<Boolean> ci) {
@@ -25,7 +25,14 @@ public class MinecraftMixin {
         }
     }
 
-    // Prevents item pick when allowInteract is disabled.
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+    private void onUseItem(CallbackInfo ci) {
+        if (freecam$disableInteract()) {
+            ci.cancel();
+        }
+    }
+
+    // Prevents item pick while controlling the camera.
     //~ if >=26.1 pickBlock -> pickBlockOrEntity
     @Inject(method = "pickBlockOrEntity", at = @At("HEAD"), cancellable = true)
     private void onDoItemPick(CallbackInfo ci) {
@@ -34,7 +41,7 @@ public class MinecraftMixin {
         }
     }
 
-    // Prevents block breaking when allowInteract is disabled.
+    // Prevents block breaking while controlling the camera.
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void onHandleBlockBreaking(CallbackInfo ci) {
         if (freecam$disableInteract()) {
@@ -59,6 +66,6 @@ public class MinecraftMixin {
 
     @Unique
     private static boolean freecam$disableInteract() {
-        return Freecam.isEnabled() && !Freecam.isPlayerControlEnabled() && ModConfig.get().shouldPreventInteractions();
+        return FairRestrictions.blocksCameraInteraction(Freecam.isEnabled(), Freecam.isPlayerControlEnabled());
     }
 }

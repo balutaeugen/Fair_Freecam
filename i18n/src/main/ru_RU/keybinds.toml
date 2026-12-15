@@ -1,8 +1,8 @@
 [key.category.freecam]
-controls = "Freecam"
+controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "Переключить Freecam"
+toggle = "Включить или выключить Fair Freecam"
 
   [key.freecam.controlPlayer]
   toggle = "Управлять игроком"
@@ -12,6 +12,3 @@ toggle = "Переключить Freecam"
 
   [key.freecam.config]
   open = "Настроить интерфейс"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Вкл/Выкл Игрока"

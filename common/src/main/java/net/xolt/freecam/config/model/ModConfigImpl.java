@@ -1,16 +1,13 @@
 package net.xolt.freecam.config.model;
 
-import net.minecraft.world.level.block.Block;
 import net.xolt.freecam.config.ModConfig;
 
 public class ModConfigImpl implements ModConfig {
 
     private final ModConfigDTO data;
-    private final CollisionPredicate collisionPredicate;
 
     public ModConfigImpl(ModConfigDTO data) {
         this.data = data;
-        collisionPredicate = CollisionPredicate.create(data.collision);
     }
 
     public ModConfigDTO getData() {
@@ -33,21 +30,6 @@ public class ModConfigImpl implements ModConfig {
     }
 
     @Override
-    public boolean ignoreAllCollision() {
-        return data.collision.ignoreAll;
-    }
-
-    @Override
-    public boolean shouldCheckInitialCollision() {
-        return data.collision.alwaysCheck || !data.collision.ignoreAll;
-    }
-
-    @Override
-    public boolean ignoreCollisionWith(Block block) {
-        return data.collision.ignoreAll || collisionPredicate.shouldIgnore(block);
-    }
-
-    @Override
     public Perspective getInitialPerspective() {
         return data.visual.perspective;
     }
@@ -63,42 +45,13 @@ public class ModConfigImpl implements ModConfig {
     }
 
     @Override
-    public boolean isFullBrightEnabled() {
-        return data.visual.fullBright;
-    }
-
-    @Override
-    public boolean shouldShowSubmersionFog() {
-        return data.visual.showSubmersion;
-    }
-
-    @Override
     public boolean shouldDisableOnDamage() {
         return data.utility.disableOnDamage;
     }
 
     @Override
     public boolean shouldFreezePlayer() {
-        return data.utility.freezePlayer;
-    }
-
-    @Override
-    public boolean shouldPreventInteractions() {
-        return !data.utility.allowInteract;
-    }
-
-    public boolean allowInteractionsFrom(ModConfigDTO.InteractionMode mode) {
-        return data.utility.allowInteract && data.utility.interactionMode == mode;
-    }
-
-    @Override
-    public boolean allowInteractionsFromCamera() {
-        return allowInteractionsFrom(ModConfigDTO.InteractionMode.CAMERA);
-    }
-
-    @Override
-    public boolean allowInteractionsFromPlayer() {
-        return allowInteractionsFrom(ModConfigDTO.InteractionMode.PLAYER);
+        return data.utility.freezePlayer && ModConfig.isFreezePlayerAvailable();
     }
 
     @Override
@@ -130,10 +83,5 @@ public class ModConfigImpl implements ModConfig {
     @Override
     public boolean shouldNotifyTripod() {
         return data.notification.notifyTripod;
-    }
-
-    @Override
-    public boolean shouldOutlinePlayer() {
-        return data.visual.outlinePlayer;
     }
 }

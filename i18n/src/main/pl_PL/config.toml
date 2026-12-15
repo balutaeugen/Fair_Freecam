@@ -1,12 +1,12 @@
 [freecam.config.gui]
-title = "Opcje Freecam"
+title = "Opcje Fair Freecam"
 
   [freecam.config.gui.fallback]
   title = "Konfiguracja GUI jest niedostępna."
 
 [freecam.config.controls]
 label = "Przypisania Klawiszy"
-tooltip = "Przypisania klawiszy Freecam."
+tooltip = "Przypisania klawiszy Fair Freecam."
 
 [freecam.config.movement]
 label = "Opcje Ruchu"
@@ -29,42 +29,6 @@ tooltip = "Jak porusza się kamera."
     label = "Prędkość pionowa"
     tooltip = "Pionowa prędkość wolnej kamery."
 
-[freecam.config.collision]
-label = "Opcje kolizji"
-tooltip = "Przez które bloki możesz przechodzić w wolnej kamerze."
-
-  [freecam.config.collision.ignoreAll]
-  label = "Ignoruj wszystkie kolizje"
-  "tooltip[0]" = "Umożliwia podróżowanie przez wszystkie bloki w wolnej kamerze."
-  "tooltip[1]" = "§eNadpisuje powyższe ustawienia."
-
-  [freecam.config.collision.ignoreTransparent]
-  label = "Ignoruj Przezroczyste Bloki"
-  tooltip = "Umożliwia podróżowanie przez przezroczyste bloki w wolnej kamerze."
-
-  [freecam.config.collision.ignoreOpenable]
-  label = "Ignoruj Otwierane Bloki"
-  tooltip = "Umożliwia przemieszczanie się przez drzwi/klapki/furtki w trybie freecam."
-
-  [freecam.config.collision.ignoreCustom]
-  label = "Niestandardowa Lista Ignorowania"
-  tooltip = "Umożliwia przemieszczanie się przez określone bloki w trybie freecam."
-
-[freecam.config.collision.whitelist.ids]
-label = "Ignoruj identyfikatory"
-"tooltip[0]" = 'Użyj identyfikatora bloku, np. "grass_block".'
-"tooltip[1]" = 'Jeżeli nie została podana przestrzeń nazw, domyślnie: "minecraft:".'
-
-[freecam.config.collision.whitelist.patterns]
-label = "Ignoruj wyrażenia regularne (RegEx)"
-"tooltip[0]" = "Użyj składni wyrażeń regularnych (RegEx)."
-"tooltip[1]" = 'Porównywane z pełnym identyfikatorem bloku, np. "minecraft:grass_block".'
-
-  [freecam.config.collision.alwaysCheck]
-  label = "Zawsze Sprawdzaj Początkową Kolizję"
-  "tooltip[0]" = "Czy §7perspektywa początkowa§r powinna być sprawdzana"
-  "tooltip[1]" = "kolizja, nawet podczas używania §7Ignoruj wszystkie kolizje§r."
-
 [freecam.config.visual]
 label = "Opcje wizualne"
 tooltip = "Wygląd wolnej kamery."
@@ -85,19 +49,6 @@ tooltip = "Wygląd wolnej kamery."
   label = "Pokaż rękę"
   tooltip = "Czy widzisz swoją rękę w wolnej kamerze."
 
-  [freecam.config.visual.fullBright]
-  label = "Pełna jasność"
-  tooltip = "Zwiększa jasność w freecam."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Pokaż mgłę przy zanurzeniu"
-  tooltip = "Czy widzisz nakładkę mgły pod wodą, w lawie czy na śniegu."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Gracz obrysu"
-  "tooltip[0]" = "Zastosuj obrys do swojego gracza podczas aktywacji Freecam."
-  "tooltip[1]" = 'Obrys może być również kontrolowany za pomocą klawisza "Przełącz obrys gracza".'
-
 [freecam.config.utility]
 label = "Opcje użytkowe"
 tooltip = "Rozszerzenia wolnej kamery."
@@ -109,18 +60,7 @@ tooltip = "Rozszerzenia wolnej kamery."
   [freecam.config.utility.freezePlayer]
   label = "Zamroź Gracza"
   "tooltip[0]" = "Zapobiega poruszaniu się gracza, gdy wolna kamera jest aktywna."
-  "tooltip[1]" = "§cOSTRZEŻENIE: Użycie w trybie dla wielu graczy nie jest zalecane."
-
-[freecam.config.utility.interact.allow]
-label = "Zezwalaj na interakcję"
-"tooltip[0]" = "Czy możesz wchodzić w interakcje z blokami/bytami w trybie wolnej kamery."
-"tooltip[1]" = "§cOSTRZEŻENIE: Użycie w trybie dla wielu graczy nie jest zalecane."
-
-[freecam.config.utility.interact.mode]
-label = "Tryb interaktywny"
-tooltip = "Źródło interakcji blok/istota."
-CAMERA = "Kamera"
-PLAYER = "Gracz"
+  "tooltip[1]" = "Tylko w trybie jednoosobowym (niedostępne w LAN i na serwerach zdalnych)."
 
 [freecam.config.servers]
 label = "Opcje gry wieloosobowej"
@@ -145,7 +85,7 @@ label = "Opcje powiadomień"
 tooltip = "Pokaż/Ukryj powiadomienia."
 
   [freecam.config.notification.freecam]
-  label = "Powiadomienia wolnej kamery"
+  label = "Powiadomienia Fair Freecam"
   tooltip = "Powiadamia o wejściu/wyjściu z wolnej kamery."
 
   [freecam.config.notification.tripod]

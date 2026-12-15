@@ -1,0 +1,231 @@
+name: Check upstream release
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: check-upstream-release
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  UPSTREAM_REPOSITORY: MinecraftFreecam/Freecam
+
+jobs:
+  check:
+    name: Open upstream release PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: fair-freecam-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Validate sync token
+        env:
+          UPSTREAM_SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          if [[ -z "$UPSTREAM_SYNC_TOKEN" ]]; then
+            {
+              echo "::error::The UPSTREAM_SYNC_TOKEN secret is required."
+              echo "::error::Use a token that can write repository contents,"
+              echo "::error::create pull requests, and update workflow files."
+            }
+            exit 1
+          fi
+
+      - name: Check out fork main branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+
+      - name: Find latest upstream release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          release="$(
+            gh api "repos/$UPSTREAM_REPOSITORY/releases?per_page=100" \
+              --jq 'map(select(.draft | not)) | first | {tag: .tag_name, url: .html_url}'
+          )"
+          tag="$(jq -r .tag <<< "$release")"
+          url="$(jq -r .url <<< "$release")"
+
+          git fetch --force --no-tags \
+            "https://github.com/$UPSTREAM_REPOSITORY.git" \
+            "refs/tags/$tag"
+          sha="$(git rev-parse 'FETCH_HEAD^{commit}')"
+
+          safe_tag="$(sed 's/[^A-Za-z0-9._-]/-/g' <<< "$tag")"
+          branch="upstream/release-$safe_tag"
+
+          {
+            echo "branch=$branch"
+            echo "sha=$sha"
+            echo "tag=$tag"
+            echo "url=$url"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Latest upstream release: $tag ($sha)"
+
+      - name: Check whether release is already included
+        id: included
+        env:
+          BRANCH: ${{ steps.release.outputs.branch }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if git merge-base --is-ancestor "$RELEASE_SHA" HEAD; then
+            echo "Release commit is already contained in main"
+            echo "value=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          merged="$(
+            gh pr list \
+              --repo "$GITHUB_REPOSITORY" \
+              --state merged \
+              --head "$BRANCH" \
+              --json number \
+              --jq 'length'
+          )"
+          if (( merged > 0 )); then
+            echo "A PR for this release was already merged"
+            echo "value=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "value=false" >> "$GITHUB_OUTPUT"
+
+      - name: Create or restore upstream branch
+        if: steps.included.outputs.value != 'true'
+        env:
+          BRANCH: ${{ steps.release.outputs.branch }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "Branch already exists; preserving any manual conflict fixes"
+          else
+            # Calculate on fork main before switching to the upstream tree.
+            version="$(bash ci/next-calendar-version.sh)"
+            git switch --create "$BRANCH" "$RELEASE_SHA"
+            # Keep the upstream changelog intact and add fork release notes.
+            VERSION="$version" RELEASE_TAG="$TAG" python3 - <<'PY'
+          import os
+          import re
+          import tomllib
+          from datetime import timezone, datetime
+          from pathlib import Path
+
+          metadata = Path("metadata.toml")
+          version = os.environ["VERSION"]
+          content = metadata.read_text(encoding="utf-8")
+          updated, count = re.subn(r'(?m)^version\s*=\s*"[^"\n]+"', f'version = "{version}"', content)
+          if count != 1 or tomllib.loads(updated)["mod"]["version"] != version:
+              raise SystemExit("Unable to update mod.version")
+          metadata.write_text(updated, encoding="utf-8")
+
+          path = Path("CHANGELOG.md")
+          content = path.read_text(encoding="utf-8")
+          index = content.index("\n## ")
+          entry = (
+              f"\n## {os.environ['VERSION']} ({datetime.now(timezone.utc).date()})\n\n"
+              f"- Synchronize with upstream Freecam {os.environ['RELEASE_TAG']}.\n"
+          )
+          path.write_text(content[:index] + entry + content[index:], encoding="utf-8")
+          PY
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add metadata.toml CHANGELOG.md
+            git commit -m "chore: prepare Fair Freecam $version"
+            git push origin "HEAD:refs/heads/$BRANCH"
+          fi
+
+      - name: Open or restore pull request
+        if: steps.included.outputs.value != 'true'
+        env:
+          BRANCH: ${{ steps.release.outputs.branch }}
+          TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_URL: ${{ steps.release.outputs.url }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          existing="$(
+            gh pr list \
+              --repo "$GITHUB_REPOSITORY" \
+              --state all \
+              --head "$BRANCH" \
+              --json number,state,url \
+              --jq '.[0] // empty'
+          )"
+
+          if [[ -n "$existing" ]]; then
+            number="$(jq -r .number <<< "$existing")"
+            state="$(jq -r .state <<< "$existing")"
+            url="$(jq -r .url <<< "$existing")"
+
+            if [[ "$state" == "CLOSED" ]]; then
+              gh pr reopen "$number" --repo "$GITHUB_REPOSITORY"
+              echo "Reopened $url"
+            else
+              echo "PR already open: $url"
+            fi
+            exit 0
+          fi
+
+          body="$(cat <<EOF
+          An automated check found a new upstream release: [$TAG]($RELEASE_URL).
+
+          This branch starts from the upstream release commit with a Fair Freecam calendar version. Conflicts with the
+          Fair Freecam changes are expected and must be resolved manually.
+
+          Once all CI validations pass on the current merge candidate, the PR is
+          automatically merged. Conflicts, failed checks and stale validation
+          results leave the PR open for review.
+
+          <!-- upstream-release:$TAG -->
+          EOF
+          )"
+
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$BRANCH" \
+            --title "Sync upstream release $TAG" \
+            --body "$body"
+
+      - name: Report status
+        env:
+          INCLUDED: ${{ steps.included.outputs.value }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          if [[ "$INCLUDED" == "true" ]]; then
+            echo "Upstream release $TAG is already included." >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## Upstream release pull request"
+              echo
+              echo "A pull request for \`$TAG\` is open."
+              echo "Resolve any conflicts manually. Successful current CI validation enables automatic merging."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

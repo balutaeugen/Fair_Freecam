@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec2;
 import net.xolt.freecam.config.ModConfig;
+import net.xolt.freecam.config.model.FairRestrictions;
 import net.xolt.freecam.config.model.Perspective;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
@@ -59,7 +60,6 @@ public class FreeCamera extends AbstractClientPlayer {
 
     @Override
     public void tick() {
-        noPhysics = ModConfig.get().ignoreAllCollision();
         getInput().tick(
             //? if <1.21.11
             //false // isMovingSlowly
@@ -85,8 +85,7 @@ public class FreeCamera extends AbstractClientPlayer {
     }
 
     // Mutate the position and rotation based on perspective
-    // If checkCollision is true, move as far as possible without colliding
-    public void applyPerspective(Perspective perspective, boolean checkCollision) {
+    public void applyPerspective(Perspective perspective) {
         FreecamPosition position = new FreecamPosition(this);
 
         switch (perspective) {
@@ -95,31 +94,18 @@ public class FreeCamera extends AbstractClientPlayer {
                 break;
             case FIRST_PERSON:
                 // Move just in front of the player's eyes
-                moveForwardUntilCollision(position, 0.4, checkCollision);
+                moveForwardUntilCollision(position, 0.4);
                 break;
             case THIRD_PERSON_MIRROR:
                 // Invert the rotation and fallthrough into the THIRD_PERSON case
                 position.mirrorRotation();
             case THIRD_PERSON:
                 // Move back as per F5 mode
-                moveForwardUntilCollision(position, -4.0, checkCollision);
+                moveForwardUntilCollision(position, -4.0);
                 break;
         }
     }
 
-    // Move FreeCamera forward using FreecamPosition.moveForward.
-    // If checkCollision is true, stop moving forward before hitting a collision.
-    // Return true if successfully able to move.
-    private boolean moveForwardUntilCollision(FreecamPosition position, double distance, boolean checkCollision) {
-        if (!checkCollision) {
-            position.moveForward(distance);
-            applyPosition(position);
-            return true;
-        }
-        return moveForwardUntilCollision(position, distance);
-    }
-
-    // Same as above, but always check collision.
     private boolean moveForwardUntilCollision(FreecamPosition position, double maxDistance) {
         boolean negative = maxDistance < 0;
         maxDistance = negative ? -1 * maxDistance : maxDistance;
@@ -145,6 +131,11 @@ public class FreeCamera extends AbstractClientPlayer {
     private ClientLevel getClientLevel() {
         //~ if >=1.20.6 'clientLevel' -> '(ClientLevel) level()'
         return (ClientLevel) level();
+    }
+
+    public boolean canRestorePosition() {
+        return FairRestrictions.canRestoreTripod(getClientLevel().noCollision(this, getBoundingBox()),
+                wouldNotSuffocateAtTargetPose(getPose()));
     }
 
     public void spawn() {
@@ -221,20 +212,16 @@ public class FreeCamera extends AbstractClientPlayer {
         return MC.player.getEffect(effect);
     }
 
-    // Prevents pistons from moving FreeCamera when collision.ignoreAll is enabled.
+    // Allows pistons to move FreeCamera.
     @Override
     public @NotNull PushReaction getPistonPushReaction() {
-        if (ModConfig.get().ignoreAllCollision()) {
-            //~ if >=26.3 IGNORE -> IGNORE_ENTITY
-            return PushReaction.IGNORE_ENTITY;
-        }
-        return super.getPistonPushReaction();
+        //~ if >=26.3 NORMAL -> PUSH_PULL
+        return PushReaction.PUSH_PULL;
     }
 
-    // Prevents collision with solid entities (shulkers, boats)
     @Override
     public boolean canCollideWith(@NotNull Entity other) {
-        return false;
+        return true;
     }
 
     // Ensures that the FreeCamera is always in the swimming pose.

@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "Opciones de Freecam"
+title = "Opciones de Fair Freecam"
 
   [freecam.config.gui.fallback]
   title = "La interfaz de configuración no está disponible."
@@ -29,42 +29,6 @@ tooltip = "Cómo la cámara se mueve."
     label = "Velocidad Vertical"
     tooltip = "La velocidad vertical de Freecam."
 
-[freecam.config.collision]
-label = "Opciones de Colisión"
-tooltip = "Qué bloques puedes atravesar en Freecam."
-
-  [freecam.config.collision.ignoreAll]
-  label = "Ignorar Toda Colisión"
-  "tooltip[0]" = "Permite atravesar todos los bloques en Freecam."
-  "tooltip[1]" = "§eAnula las opciones de arriba."
-
-  [freecam.config.collision.ignoreTransparent]
-  label = "Ignorar Bloques Transparentes"
-  tooltip = "Permite atravesar bloques transparentes en Freecam."
-
-  [freecam.config.collision.ignoreOpenable]
-  label = "Ignorar Bloques que se pueden abrir"
-  tooltip = "Permite atravesar puertas/trampillas/vallas en Freecam."
-
-  [freecam.config.collision.ignoreCustom]
-  label = "Lista de Ignorados Personalizada"
-  tooltip = "Permite atravesar bloques específicos en Freecam."
-
-[freecam.config.collision.whitelist.ids]
-label = "Ignorar IDs"
-"tooltip[0]" = 'Usar id del bloque, p.ej. "grass_block".'
-"tooltip[1]" = 'Si se omite el namespace, se asume "minecraft:".'
-
-[freecam.config.collision.whitelist.patterns]
-label = "Ignorar Expresiones Regulares"
-"tooltip[0]" = "Usar sintaxis de expresiones regulares."
-"tooltip[1]" = 'Coincide con el id completo del bloque, ej. "minecraft:grass_block".'
-
-  [freecam.config.collision.alwaysCheck]
-  label = "Siempre Verificar Colisión Inicial"
-  "tooltip[0]" = "Si la §7Perspectiva Inicial§r debe revisar"
-  "tooltip[1]" = "colisión, incluso usando §7Ignorar Toda Colisión§r."
-
 [freecam.config.visual]
 label = "Opciones Visuales"
 tooltip = "La apariencia de Freecam."
@@ -85,19 +49,6 @@ tooltip = "La apariencia de Freecam."
   label = "Mostrar Mano"
   tooltip = "Si puedes ver tu mano en Freecam."
 
-  [freecam.config.visual.fullBright]
-  label = "Brillo Máximo"
-  tooltip = "Aumenta el brillo mientras se usa Freecam."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Mostrar Borrosidad de Sumersión"
-  tooltip = "Si ves borrosidad al estar bajo el agua, en lava o en nieve en polvo."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Resaltar Jugador"
-  "tooltip[0]" = "Aplica un resalte a tu jugador al activar Freecam."
-  "tooltip[1]" = 'Este resalte también puede ser controlado utilizando la tecla "Activar Resalte en el Jugador".'
-
 [freecam.config.utility]
 label = "Opciones de Utilidad"
 tooltip = "Mejoras de freecam."
@@ -109,18 +60,7 @@ tooltip = "Mejoras de freecam."
   [freecam.config.utility.freezePlayer]
   label = "Congelar Jugador"
   "tooltip[0]" = "Previene movimiento del jugador mientras freecam está activo."
-  "tooltip[1]" = "§cADVERTENCIA: No se aconseja usar en Multijugador."
-
-[freecam.config.utility.interact.allow]
-label = "Permitir Interacción"
-"tooltip[0]" = "Si puedes interactuar con bloques/entidades en freecam."
-"tooltip[1]" = "§cADVERTENCIA: No se aconseja usar en Multijugador."
-
-[freecam.config.utility.interact.mode]
-label = "Modo de Interacción"
-tooltip = "La fuente de las interacciones con bloques/entidades."
-CAMERA = "Cámara"
-PLAYER = "Jugador"
+  "tooltip[1]" = "Solo para un jugador (no disponible en LAN ni en servidores remotos)."
 
 [freecam.config.servers]
 label = "Opciones de Multijugador"
@@ -145,8 +85,8 @@ label = "Opciones de Notificación"
 tooltip = "Mostrar u ocultar notificaciones."
 
   [freecam.config.notification.freecam]
-  label = "Notificaciones de Freecam"
-  tooltip = "Te notifica al entrar/salir de Freecam."
+  label = "Notificaciones de Fair Freecam"
+  tooltip = "Te notifica al entrar/salir de Fair Freecam."
 
   [freecam.config.notification.tripod]
   label = "Notificaciones de tripié"

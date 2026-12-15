@@ -3,22 +3,34 @@ name: Publish
 on:
   workflow_call:
     inputs:
+      from-build:
+        description: Use artifacts from the calling workflow run
+        type: boolean
+        required: true
+      expected-version:
+        description: Version expected in the built release metadata
+        type: string
+        required: true
       ref:
         description: Ref to publish
         type: string
         default: ${{ github.sha }}
       dry-run:
-        description: Dry run
+        description: Validate publishing without creating a release or uploading files
         type: boolean
         default: false
     secrets:
-       MODRINTH_TOKEN:
-         description: Modrinth API token (required unless dry-run)
-         required: false
-       CURSEFORGE_TOKEN:
-         description: CurseForge API token (required unless dry-run)
-         required: false
-    outputs: {}
+      MODRINTH_TOKEN:
+        description: Modrinth API token (required unless dry-run)
+        required: false
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing GitHub release tag to publish
+        type: string
+        required: true
 
 permissions: {}
 
@@ -27,83 +39,158 @@ defaults:
     shell: bash
 
 jobs:
-  release:
-    name: ${{ inputs.dry-run && 'dry run' || 'Release' }}
+  publish:
+    name: Modrinth
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
+    concurrency:
+      group: ${{ inputs.dry-run && format('fair-freecam-dry-run-{0}', github.run_id) || 'fair-freecam-release' }}
+      cancel-in-progress: false
     permissions:
-      # Grant 'write' to create releases.
       contents: write
 
     steps:
-      - name: Checkout changelog
+      - name: Check out release source
+        if: '!inputs.dry-run'
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
-          sparse-checkout: |
-            knope.toml
-            metadata.toml
-            CHANGELOG.md
-          sparse-checkout-cone-mode: false
+          ref: ${{ inputs.from-build && inputs.ref || github.event.repository.default_branch }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Install Knope
+        if: inputs.from-build && !inputs.dry-run
         uses: knope-dev/action@v2.1.2
         with:
-          # TODO: keep up to date
           version: 0.23.0
 
-      - name: Download artifacts
+      - name: Download build artifacts
+        if: inputs.from-build
         uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
 
-      - name: Prepare Release Notes
+      - name: Download GitHub release assets
+        if: '!inputs.from-build'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
-          knope print-release-notes > release-notes.md
+          test -n "$TAG" || { echo "::error::Missing release tag"; exit 1; }
+          mkdir artifacts
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir artifacts
 
-      - name: Prepare Release Metadata
+      - name: Normalize release metadata
         run: |
           shopt -s nullglob
-
-          files=( artifacts/release-*.json )
-          [ ${#files[@]} = 1 ] || {
-            echo "::error::Found ${#files[@]} release json artifacts, expected 1"
+          files=(artifacts/release-*.json)
+          if [ ${#files[@]} != 1 ]; then
+            echo "::error::Expected exactly one release metadata JSON, got ${#files[@]}"
             exit 1
-          }
-          mv "${files[0]}" artifacts/release-metadata.json
+          fi
+          if [[ "${files[0]}" != artifacts/release-metadata.json ]]; then
+            mv "${files[0]}" artifacts/release-metadata.json
+          fi
 
-      - name: Publish GitHub Release
+      - name: Validate release assets
+        env:
+          EXPECTED: ${{ inputs.expected-version }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          FROM_BUILD: ${{ inputs.from-build }}
+        run: |
+          set -euo pipefail
+          metadata=artifacts/release-metadata.json
+          if [[ "$FROM_BUILD" != true ]]; then
+            EXPECTED="${TAG#v}"
+          fi
+          test -n "$EXPECTED"
+          jq -e --arg expected "$EXPECTED" '
+            .mod_version == $expected and
+            (.platforms.modrinth.project_id | type == "string" and length > 0) and
+            (.versions | type == "array" and length > 0) and
+            all(.versions[]; .loader == "fabric" and
+                (.filename | type == "string" and test("^[A-Za-z0-9_.+-]+\\.jar$")) and
+                (.game_versions | type == "array" and length > 0)) and
+            ([.versions[].filename] | length == (unique | length))
+          ' "$metadata"
+          while IFS= read -r file; do
+            test -f "artifacts/$file" || { echo "::error::Missing release artifact: $file"; exit 1; }
+          done < <(jq -r '.versions[].filename' "$metadata")
+
+      - name: Validate publication order
+        if: '!inputs.dry-run'
+        env:
+          FROM_BUILD: ${{ inputs.from-build }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$MODRINTH_TOKEN" || { echo "::error::Missing MODRINTH_TOKEN"; exit 1; }
+          version="$(jq -er .mod_version artifacts/release-metadata.json)"
+          if [[ "$FROM_BUILD" == true ]]; then
+            python3 ci/calendar_version.py guard --version "$version"
+          else
+            python3 ci/calendar_version.py guard-existing --version "$version"
+          fi
+
+      - name: Create GitHub release
+        if: inputs.from-build && !inputs.dry-run
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          knope release ${{ inputs.dry-run && '--dry-run' || '' }}
+        run: knope release
 
-      - name: Setup Java
-        uses: actions/setup-java@v6
-        with:
-          java-version: '21'
-          distribution: temurin
-
-      - name: Setup Freecam Publisher
-        uses: MinecraftFreecam/Publisher@v0.0.6
-
-      - name: Publish to CurseForge & Modrinth
+      - name: Publish to Modrinth
         env:
-          dry_run: ${{ inputs.dry-run || '' }}
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry-run || '' }}
           MODRINTH_TOKEN: ${{ inputs.dry-run && 'token' || secrets.MODRINTH_TOKEN }}
-          CURSEFORGE_TOKEN: ${{ inputs.dry-run && 'token' || secrets.CURSEFORGE_TOKEN }}
         run: |
-          echo "::notice::Using $(freecam-publish --version)"
-          args=(
-            --release-notes release-notes.md
-            --metadata artifacts/release-metadata.json
-            artifacts
-          )
-          if [ -n "$dry_run" ]; then
-            echo "Dry run:"
-            args+=( --dry-run )
+          set -euo pipefail
+
+          metadata=artifacts/release-metadata.json
+          project_id="$(jq -r .platforms.modrinth.project_id "$metadata")"
+          mod_version="$(jq -r .mod_version "$metadata")"
+          changelog=""
+          if [ -z "$DRY_RUN" ]; then
+            changelog="$(gh release view "v$mod_version" --repo "$GITHUB_REPOSITORY" --json body --jq .body)"
           fi
-          freecam-publish "${args[@]}"
+          release_type="$(jq -r 'if .release_type == "release" then "release" elif .release_type == "alpha" then "alpha" else "beta" end' "$metadata")"
+
+          while IFS= read -r version; do
+            filename="$(jq -r .filename <<< "$version")"
+            artifact="artifacts/$filename"
+            test -f "$artifact" || { echo "::error::Missing release artifact: $filename"; exit 1; }
+
+            jq -n \
+              --arg project_id "$project_id" \
+              --arg name "$(jq -r .display_name <<< "$version")" \
+              --arg version_number "$mod_version" \
+              --arg changelog "$changelog" \
+              --arg version_type "$release_type" \
+              --arg loader "$(jq -r .loader <<< "$version")" \
+              --argjson game_versions "$(jq '[.game_versions[] | select(endswith("-snapshot") | not)]' <<< "$version")" \
+              --argjson dependencies "$(jq '[.relationships[] | {project_id: .modrinth_id, dependency_type: (if .type == "bundled" then "embedded" else .type end)}]' <<< "$version")" \
+              '{project_id: $project_id, name: $name, version_number: $version_number, changelog: $changelog, dependencies: $dependencies, game_versions: $game_versions, version_type: $version_type, loaders: [$loader], featured: false, file_parts: ["file"], primary_file: "file"}' > modrinth-version.json
+
+            if [ -n "$DRY_RUN" ]; then
+              echo "Dry run: would publish $filename to Modrinth project $project_id"
+              continue
+            fi
+
+            hash="$(sha512sum "$artifact" | cut -d ' ' -f 1)"
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' --header "Authorization: $MODRINTH_TOKEN" --header "User-Agent: $GITHUB_REPOSITORY release workflow" "https://api.modrinth.com/v2/version_file/$hash?algorithm=sha512")"
+            if [ "$status" = 200 ]; then
+              echo "::notice::$filename is already on Modrinth; skipping"
+              continue
+            elif [ "$status" != 404 ]; then
+              echo "::error::Modrinth hash lookup failed with HTTP $status"
+              exit 1
+            fi
+
+            curl --fail-with-body --request POST \
+              --header "Authorization: $MODRINTH_TOKEN" \
+              --header "User-Agent: $GITHUB_REPOSITORY release workflow" \
+              --form "data=@modrinth-version.json;type=application/json" \
+              --form "file=@$artifact;type=application/java-archive" \
+              https://api.modrinth.com/v2/version
+          done < <(jq -c '.versions[]' "$metadata")

@@ -2,7 +2,6 @@ package net.xolt.freecam.mixins;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.xolt.freecam.Freecam;
-import net.xolt.freecam.config.ModConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,7 +39,7 @@ public abstract class LocalPlayerMixin extends EntityMixin {
 
     @Unique
     private boolean freecam$useFreecamRotation() {
-        return Freecam.isEnabled() && !Freecam.isPlayerControlEnabled() && !ModConfig.get().allowInteractionsFromPlayer();
+        return Freecam.isEnabled() && !Freecam.isPlayerControlEnabled();
     }
 
     @Unique

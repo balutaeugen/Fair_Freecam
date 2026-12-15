@@ -30,8 +30,8 @@ export function main(args: CliOptions) {
     ? MatrixJobsFileSchema.parse(matrixJobsToml).builds
     : [];
 
-  const matrix = [...staticJobs, ...versionJobs].sort((a, b) =>
-    a.name.localeCompare(b.name),
+  const matrix = [...staticJobs, ...combineVersionJobs(versionJobs)].sort(
+    (a, b) => a.name.localeCompare(b.name),
   );
 
   if (args.release) {
@@ -78,6 +78,32 @@ export function buildVersionMatrix(
   }
 
   return matrix;
+}
+
+// Compile each target independently, but resolve shared dependencies on one runner.
+export function combineVersionJobs(jobs: MatrixJob[]): MatrixJob[] {
+  if (jobs.length === 0) return [];
+
+  const path = jobs[0]?.upload?.path;
+  if (!path || jobs.some((job) => job.upload?.path !== path)) {
+    throw new Error("Minecraft builds must share the same artifact directory");
+  }
+
+  return [
+    MatrixJobSchema.parse({
+      name: "All Minecraft versions",
+      gradle_args: [
+        ...jobs.flatMap((job) => job.gradle_args),
+        "--continue",
+        "--no-parallel",
+        "--max-workers=2",
+      ],
+      upload: {
+        name: "mc-all",
+        path,
+      },
+    }),
+  ];
 }
 
 if (import.meta.main) {

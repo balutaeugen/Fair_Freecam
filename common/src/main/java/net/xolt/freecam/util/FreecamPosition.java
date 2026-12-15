@@ -90,7 +90,7 @@ public class FreecamPosition {
     }
 
     public ChunkPos getChunkPos() {
-        return new ChunkPos((int) (x / 16), (int) (z / 16));
+        return new ChunkPos((int) Math.floor(x / 16), (int) Math.floor(z / 16));
     }
 
     private static double getSwimmingY(Entity entity) {

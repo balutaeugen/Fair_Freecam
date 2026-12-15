@@ -1,8 +1,8 @@
 [key.category.freecam]
-controls = "自由视角(Freecam)"
+controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "切换自由视角(Freecam)"
+toggle = "切换 Fair Freecam"
 
   [key.freecam.controlPlayer]
   toggle = "控制玩家"
@@ -12,6 +12,3 @@ toggle = "切换自由视角(Freecam)"
 
   [key.freecam.config]
   open = "打开GUI"
-
-  [key.freecam.outlinePlayer]
-  toggle = "切换大纲播放器"
