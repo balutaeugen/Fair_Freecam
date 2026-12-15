@@ -1,117 +1,73 @@
 [freecam.config.gui]
-title = "Fair Freecam Options"
-
-  [freecam.config.gui.fallback]
-  title = "Config GUI not available."
+title = "إعدادات Fair Freecam"
+fallback.title = "واجهة الإعدادات غير متاحة."
 
 [freecam.config.controls]
-label = "Key Bindings"
-tooltip = "Fair Freecam key bindings."
+label = "اختصارات المفاتيح"
+tooltip = "اختصارات مفاتيح Fair Freecam."
 
 [freecam.config.movement]
-label = "Movement Options"
-tooltip = "How the camera moves."
+label = "خيارات الحركة"
+tooltip = "كيفية تحرك الكاميرا."
 
-  [freecam.config.movement.flightMode]
-  label = "Flight Mode"
-  tooltip = "The type of flight used by freecam."
-  DEFAULT = "Default"
-  CREATIVE = "Creative"
+flightMode.label = "نمط الطيران"
+flightMode.tooltip = "نمط طيران الكاميرا الحرة."
+flightMode.DEFAULT = "افتراضي"
+flightMode.CREATIVE = "إبداعي"
 
-  [freecam.config.movement.speed]
-  value = "Value: %01.2f"
-
-    [freecam.config.movement.speed.horizontal]
-    label = "Horizontal Speed"
-    tooltip = "The horizontal speed of freecam."
-
-    [freecam.config.movement.speed.vertical]
-    label = "Vertical Speed"
-    tooltip = "The vertical speed of freecam."
+speed.value = "القيمة: %01.2f"
+speed.horizontal.label = "السرعة الأفقية"
+speed.horizontal.tooltip = "السرعة الأفقية للكاميرا الحرة."
+speed.vertical.label = "السرعة العمودية"
+speed.vertical.tooltip = "السرعة العمودية للكاميرا الحرة."
 
 [freecam.config.visual]
-label = "Visual Options"
-tooltip = "The look of freecam."
+label = "خيارات العرض"
+tooltip = "مظهر الكاميرا الحرة."
 
-  [freecam.config.visual.perspective]
-  label = "Initial Perspective"
-  tooltip = "The initial perspective of the camera."
-  FIRST_PERSON = "First Person"
-  THIRD_PERSON = "Third Person"
-  THIRD_PERSON_MIRROR = "Mirror"
-  INSIDE = "Inside"
+perspective.label = "المنظور الأولي"
+perspective.tooltip = "المنظور الأولي للكاميرا."
+perspective.FIRST_PERSON = "منظور الشخص الأول"
+perspective.THIRD_PERSON = "منظور الشخص الثالث"
+perspective.THIRD_PERSON_MIRROR = "معكوس"
+perspective.INSIDE = "داخل اللاعب"
 
-  [freecam.config.visual.showPlayer]
-  label = "Show Player"
-  tooltip = "Shows your player in its original position."
-
-  [freecam.config.visual.showHand]
-  label = "Show Hand"
-  tooltip = "Whether you can see your hand in freecam."
-
-  [freecam.config.visual.fullBright]
-  label = "Full Brightness"
-  tooltip = "Increases brightness while in freecam."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Show Submersion Fog"
-  tooltip = "Whether you see a fog overlay underwater, in lava, or powdered snow."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Outline Player"
-  "tooltip[0]" = "Apply an outline to your player when activating Freecam."
-  "tooltip[1]" = 'The outline can also be controlled using the "Toggle Player Outline" keybind.'
+showPlayer.label = "إظهار اللاعب"
+showPlayer.tooltip = "إظهار شخصيتك في موقعها الأصلي."
+showHand.label = "إظهار اليد"
+showHand.tooltip = "إظهار يدك أثناء استخدام الكاميرا الحرة."
 
 [freecam.config.utility]
-label = "Utility Options"
-tooltip = "Fair Freecam enhancements."
+label = "خيارات الأدوات"
+tooltip = "تحسينات Fair Freecam."
 
-  [freecam.config.utility.disableOnDamage]
-  label = "Disable on Damage"
-  tooltip = "Disables freecam when damage is received."
+disableOnDamage.label = "الإيقاف عند تلقي الضرر"
+disableOnDamage.tooltip = "إيقاف الكاميرا الحرة عند تلقي الضرر."
 
-  [freecam.config.utility.freezePlayer]
-  label = "Freeze Player"
-  "tooltip[0]" = "Prevents player movement while freecam is active."
-  "tooltip[1]" = "§cWARNING: Multiplayer usage not advised."
-
-[freecam.config.utility.interact.allow]
-label = "Allow Interaction"
-"tooltip[0]" = "Whether you can interact with blocks/entities in freecam."
-"tooltip[1]" = "§cWARNING: Multiplayer usage not advised."
-
-[freecam.config.utility.interact.mode]
-label = "Interaction Mode"
-tooltip = "The source of block/entity interactions."
-CAMERA = "Camera"
-PLAYER = "Player"
+freezePlayer.label = "تجميد اللاعب"
+freezePlayer."tooltip[0]" = "منع حركة اللاعب أثناء استخدام الكاميرا الحرة."
+freezePlayer."tooltip[1]" = "للاعب الفردي فقط (غير متاح عبر الشبكة المحلية أو الخوادم البعيدة)."
 
 [freecam.config.servers]
-label = "Multiplayer Options"
-tooltip = "Options relating to multiplayer servers."
+label = "خيارات اللعب الجماعي"
+tooltip = "خيارات متعلقة بخوادم اللعب الجماعي."
 
-  [freecam.config.servers.mode]
-  label = "Restriction mode"
-  "tooltip[0]" = "Allow or disallow use of freecam on certain servers."
-  "tooltip[1]" = "(using either a whitelist or blacklist)."
-  NONE = "No restriction"
-  WHITELIST = "Whitelist"
-  BLACKLIST = "Blacklist"
+mode.label = "وضع التقييد"
+mode."tooltip[0]" = "السماح باستخدام الكاميرا الحرة أو منعه على خوادم محددة."
+mode."tooltip[1]" = "(باستخدام قائمة السماح أو قائمة الحظر)."
+mode.NONE = "بلا قيود"
+mode.WHITELIST = "قائمة السماح"
+mode.BLACKLIST = "قائمة الحظر"
 
-  [freecam.config.servers.whitelist]
-  label = "Whitelist:"
-
-  [freecam.config.servers.blacklist]
-  label = "Blacklist:"
+whitelist.label = "قائمة السماح:"
+blacklist.label = "قائمة الحظر:"
 
 [freecam.config.notification]
-label = "Notification Options"
-tooltip = "Show or hide notifications."
+label = "خيارات الإشعارات"
+tooltip = "إظهار الإشعارات أو إخفاؤها."
 
-  [freecam.config.notification.freecam]
-  label = "Fair Freecam Notifications"
-  tooltip = "Notifies you when entering/exiting freecam."
+freecam.label = "إشعارات Fair Freecam"
+freecam.tooltip = "إشعار عند تشغيل الكاميرا الحرة أو إيقافها."
 
-  [freecam.config.notification.tripod]
-  label = "Tripod Notifications"
-  tooltip = "Notifies you when entering/exiting tripod cameras."
+tripod.label = "إشعارات الكاميرات الثابتة"
+tripod.tooltip = "إشعار عند تشغيل الكاميرات الثابتة أو إيقافها."

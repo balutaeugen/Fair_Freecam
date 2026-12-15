@@ -62,27 +62,18 @@ public interface ModConfig {
         return !shouldShowHand();
     }
 
-    boolean isFullBrightEnabled();
-
-    boolean shouldShowSubmersionFog();
-
-    default boolean shouldHideSubmersionFog() {
-        return !shouldShowSubmersionFog();
-    }
-
     boolean shouldDisableOnDamage();
 
+    static boolean isFreezePlayerAvailable() {
+        var server = MC.getSingleplayerServer();
+        return net.xolt.freecam.config.model.FairRestrictions.canFreezePlayer(server != null, server != null && server.isPublished());
+    }
+
     boolean shouldFreezePlayer();
-
-    boolean shouldPreventInteractions();
-
-    boolean allowInteractionsFromPlayer();
 
     boolean isRestrictedOnServer(String serverIp);
 
     boolean shouldNotifyFreecam();
 
     boolean shouldNotifyTripod();
-
-    boolean shouldOutlinePlayer();
 }

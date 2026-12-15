@@ -14,10 +14,10 @@ val src = rootDir.resolveSibling("CHANGELOG.md")
 
 /** The newest released section is imported directly from upstream Freecam. */
 val upstreamVersion by lazy {
-    val heading = Regex("""^## \[([^]]+)]""")
+    val heading = Regex("""^## ([-.0-9A-Za-z]+) \(""")
     src.useLines { lines ->
         lines.mapNotNull { heading.find(it)?.groupValues?.get(1) }
-            .first { it != "Unreleased" }
+            .first()
     }
 }
 

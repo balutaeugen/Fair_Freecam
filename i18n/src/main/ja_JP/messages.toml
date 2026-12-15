@@ -9,4 +9,4 @@ invalidRegex = "正規表現が無効です: %s"
   reset = "カメラをリセット %s"
 
   [freecam.msg.restricted]
-  server = "現在のサーバー (%s) ではFair Freecamが制限されています。"
+  server = "現在のサーバーではFair Freecamの使用が制限されています（%s）。"

@@ -2,7 +2,7 @@
 controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "Fair Freecam Umschalten"
+toggle = "Fair Freecam umschalten"
 
   [key.freecam.controlPlayer]
   toggle = "Spieler Kontrollieren"
@@ -12,6 +12,3 @@ toggle = "Fair Freecam Umschalten"
 
   [key.freecam.config]
   open = "Konfigurationsmenü"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Kontur-Player umschalten"

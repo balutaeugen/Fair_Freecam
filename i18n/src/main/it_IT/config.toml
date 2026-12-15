@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "Opzioni Camera libera"
+title = "Opzioni di Fair Freecam"
 
   [freecam.config.gui.fallback]
   title = "Interfaccia di configurazione non disponibile."
@@ -49,19 +49,6 @@ tooltip = "Lo sguardo della Camera libera."
   label = "Mostra Mano"
   tooltip = "Se puoi vedere la tua mano nella Camera libera."
 
-  [freecam.config.visual.fullBright]
-  label = "Luminosità Completa"
-  tooltip = "Aumenta la luminosità in Camera libera."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Mostra Nebbia da Immersione"
-  tooltip = "Se vedi una copertura di nebbia sott'acqua, nella lava e nella neve farinosa."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Contorno Giocatore"
-  "tooltip[0]" = "Applica un profilo al tuo giocatore quando attivi Freecam."
-  "tooltip[1]" = 'Il contorno può essere controllato anche usando il tastierino "Toggle Player Outline".'
-
 [freecam.config.utility]
 label = "Opzioni di Utilità"
 tooltip = "Miglioramenti della Camera libera."
@@ -73,18 +60,7 @@ tooltip = "Miglioramenti della Camera libera."
   [freecam.config.utility.freezePlayer]
   label = "Blocca Giocatore"
   "tooltip[0]" = "Impedisce il movimento del giocatore mentre la Camera libera è attivatà."
-  "tooltip[1]" = "§cATTENZIONE: l'utilizzo del Multigiocatore è sconsigliato."
-
-[freecam.config.utility.interact.allow]
-label = "Consenti Interazione"
-"tooltip[0]" = "Se puoi interagire con blocchi/entità con la Camera libera."
-"tooltip[1]" = "§cATTENZIONE: l'utilizzo del Multigiocatore è sconsigliato."
-
-[freecam.config.utility.interact.mode]
-label = "Modalità d'interazione"
-tooltip = "L'origine delle interazioni blocco/entità."
-CAMERA = "Camera"
-PLAYER = "Giocatore"
+  "tooltip[1]" = "Solo in giocatore singolo (non disponibile in LAN o su server remoti)."
 
 [freecam.config.servers]
 label = "Opzioni Multigiocatore"
@@ -109,7 +85,7 @@ label = "Opzioni di Notifica"
 tooltip = "Mostra o nascondi le notifiche."
 
   [freecam.config.notification.freecam]
-  label = "Notifiche Camera libera"
+  label = "Notifiche di Fair Freecam"
   tooltip = "Ti avvisa quando entri/esci dalla Camera libera."
 
   [freecam.config.notification.tripod]

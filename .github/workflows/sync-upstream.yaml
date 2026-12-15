@@ -23,6 +23,9 @@ jobs:
     name: Open upstream release PR
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: fair-freecam-release
+      cancel-in-progress: false
     permissions:
       contents: write
       pull-requests: write
@@ -115,13 +118,46 @@ jobs:
         env:
           BRANCH: ${{ steps.release.outputs.branch }}
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
+          TAG: ${{ steps.release.outputs.tag }}
         run: |
           set -euo pipefail
 
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
             echo "Branch already exists; preserving any manual conflict fixes"
           else
-            git push origin "$RELEASE_SHA:refs/heads/$BRANCH"
+            # Calculate on fork main before switching to the upstream tree.
+            version="$(bash ci/next-calendar-version.sh)"
+            git switch --create "$BRANCH" "$RELEASE_SHA"
+            # Keep the upstream changelog intact and add fork release notes.
+            VERSION="$version" RELEASE_TAG="$TAG" python3 - <<'PY'
+          import os
+          import re
+          import tomllib
+          from datetime import timezone, datetime
+          from pathlib import Path
+
+          metadata = Path("metadata.toml")
+          version = os.environ["VERSION"]
+          content = metadata.read_text(encoding="utf-8")
+          updated, count = re.subn(r'(?m)^version\s*=\s*"[^"\n]+"', f'version = "{version}"', content)
+          if count != 1 or tomllib.loads(updated)["mod"]["version"] != version:
+              raise SystemExit("Unable to update mod.version")
+          metadata.write_text(updated, encoding="utf-8")
+
+          path = Path("CHANGELOG.md")
+          content = path.read_text(encoding="utf-8")
+          index = content.index("\n## ")
+          entry = (
+              f"\n## {os.environ['VERSION']} ({datetime.now(timezone.utc).date()})\n\n"
+              f"- Synchronize with upstream Freecam {os.environ['RELEASE_TAG']}.\n"
+          )
+          path.write_text(content[:index] + entry + content[index:], encoding="utf-8")
+          PY
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add metadata.toml CHANGELOG.md
+            git commit -m "chore: prepare Fair Freecam $version"
+            git push origin "HEAD:refs/heads/$BRANCH"
           fi
 
       - name: Open or restore pull request
@@ -160,12 +196,12 @@ jobs:
           body="$(cat <<EOF
           An automated check found a new upstream release: [$TAG]($RELEASE_URL).
 
-          This branch points at the upstream release commit. Conflicts with the
-          Fair Freecam changes are expected and must be resolved manually before
-          this PR is approved and merged.
+          This branch starts from the upstream release commit with a Fair Freecam calendar version. Conflicts with the
+          Fair Freecam changes are expected and must be resolved manually.
 
-          After resolving conflicts, run the full build and review the resulting
-          behavior before merging.
+          Once all CI validations pass on the current merge candidate, the PR is
+          automatically merged. Conflicts, failed checks and stale validation
+          results leave the PR open for review.
 
           <!-- upstream-release:$TAG -->
           EOF
@@ -187,9 +223,9 @@ jobs:
             echo "Upstream release $TAG is already included." >> "$GITHUB_STEP_SUMMARY"
           else
             {
-              echo "## Upstream release requires review"
+              echo "## Upstream release pull request"
               echo
               echo "A pull request for \`$TAG\` is open."
-              echo "Resolve its conflicts manually, verify the build, and approve it."
+              echo "Resolve any conflicts manually. Successful current CI validation enables automatic merging."
             } >> "$GITHUB_STEP_SUMMARY"
           fi

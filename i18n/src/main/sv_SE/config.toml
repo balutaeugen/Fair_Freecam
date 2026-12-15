@@ -1,12 +1,12 @@
 [freecam.config.gui]
-title = "Fair Freecam-inställningar"
+title = "Inställningar för Fair Freecam"
 
   [freecam.config.gui.fallback]
-  title = "KonfigurationsGUI är inte tillgängligt."
+  title = "Konfigurationsmeny ej tillgänglig."
 
 [freecam.config.controls]
-label = "Nyckelbindningar"
-tooltip = "Fair Freecam-nyckelbindningar."
+label = "Tangentbindningar"
+tooltip = "Fair Freecam-tangentbindningar."
 
 [freecam.config.movement]
 label = "Rörelsealternativ"
@@ -49,19 +49,6 @@ tooltip = "Utseendet på freecam."
   label = "Visa hand"
   tooltip = "Om du kan se din hand i freecam."
 
-  [freecam.config.visual.fullBright]
-  label = "Full Ljusstyrka"
-  tooltip = "Ökar ljusstyrkan i freecam."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Visa nedsänkt Dimma"
-  tooltip = "Oavsett om du ser en dimma ligga under vattnet, i lava eller pulveriserad snö."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Konturera spelare"
-  "tooltip[0]" = "Applicera en kontur till din spelare när du aktiverar Freecam."
-  "tooltip[1]" = 'Konturen kan också styras med knappsatsen "Toggle Player Outline".'
-
 [freecam.config.utility]
 label = "Alternativ för verktyg"
 tooltip = "Fair Freecam förbättringar."
@@ -73,18 +60,7 @@ tooltip = "Fair Freecam förbättringar."
   [freecam.config.utility.freezePlayer]
   label = "Frys spelaren"
   "tooltip[0]" = "Förhindrar spelarens rörelse medan freecam är aktiv."
-  "tooltip[1]" = "§cVARNING: Flerspelaranvändning rekommenderas inte."
-
-[freecam.config.utility.interact.allow]
-label = "Tillåt interaktion"
-"tooltip[0]" = "Om du kan interagera med block/enheter i freecam."
-"tooltip[1]" = "§cVARNING: Flerspelaranvändning rekommenderas inte."
-
-[freecam.config.utility.interact.mode]
-label = "Interaktionsläge"
-tooltip = "Källan till interaktioner mellan block/entitet."
-CAMERA = "Kamera"
-PLAYER = "Spelare"
+  "tooltip[1]" = "Endast i enspelarläge (inte tillgängligt via LAN eller på fjärrservrar)."
 
 [freecam.config.servers]
 label = "Flerspelaralternativ"
@@ -109,7 +85,7 @@ label = "Aviseringsalternativ"
 tooltip = "Visa eller dölj aviseringar."
 
   [freecam.config.notification.freecam]
-  label = "Fair Freecam aviseringar"
+  label = "Aviseringar från Fair Freecam"
   tooltip = "Meddelar dig när du går in/avslutar freecam."
 
   [freecam.config.notification.tripod]

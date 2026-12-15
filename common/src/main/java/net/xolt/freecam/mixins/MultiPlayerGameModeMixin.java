@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.xolt.freecam.Freecam;
-import net.xolt.freecam.config.ModConfig;
+import net.xolt.freecam.config.model.FairRestrictions;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,7 +25,7 @@ import static net.xolt.freecam.Freecam.MC;
 @Mixin(MultiPlayerGameMode.class)
 public class MultiPlayerGameModeMixin {
 
-    // Prevents interacting with blocks when allowInteract is disabled.
+    // Prevents interacting with blocks while controlling the camera.
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
     private void onInteractBlock(LocalPlayer player,
                                  //? if <= 1.18.2
@@ -38,7 +38,7 @@ public class MultiPlayerGameModeMixin {
         }
     }
 
-    // Prevents interacting with entities when allowInteract is disabled, and prevents interacting with self.
+    // Prevents interacting with entities while controlling the camera, and prevents interacting with self.
     @Inject(method = "interact", at = @At("HEAD"), cancellable = true)
     private void onInteractEntity(
             Player player,
@@ -52,7 +52,7 @@ public class MultiPlayerGameModeMixin {
         }
     }
 
-    // Prevents interacting with entities when allowInteract is disabled, and prevents interacting with self.
+    // Prevents interacting with entities while controlling the camera, and prevents interacting with self.
     //? if <26.1 {
     /*@Inject(method = "interactAt", at = @At("HEAD"), cancellable = true)
     private void onInteractEntityAtLocation(Player player, Entity entity, EntityHitResult hitResult, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
@@ -72,6 +72,6 @@ public class MultiPlayerGameModeMixin {
 
     @Unique
     private static boolean freecam$disableInteract() {
-        return Freecam.isEnabled() && !Freecam.isPlayerControlEnabled() && ModConfig.get().shouldPreventInteractions();
+        return FairRestrictions.blocksCameraInteraction(Freecam.isEnabled(), Freecam.isPlayerControlEnabled());
     }
 }

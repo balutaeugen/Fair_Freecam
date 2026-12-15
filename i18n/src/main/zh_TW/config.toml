@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "Freecam 選項"
+title = "Fair Freecam 設定"
 
   [freecam.config.gui.fallback]
   title = "Config GUI not available."
@@ -49,19 +49,6 @@ tooltip = "Fair Freecam 的外觀。"
   label = "顯示手"
   tooltip = "是否在 Fair Freecam 中顯示你的手。"
 
-  [freecam.config.visual.fullBright]
-  label = "最高亮度"
-  tooltip = "在 Fair Freecam 中提高亮度。"
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "顯示水中霧氣"
-  tooltip = "是否在水下、熔岩或粉雪中顯示霧氣覆蓋。"
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Outline Player"
-  "tooltip[0]" = "Apply an outline to your player when activating Freecam."
-  "tooltip[1]" = 'The outline can also be controlled using the "Toggle Player Outline" keybind.'
-
 [freecam.config.utility]
 label = "實用選項"
 tooltip = "Fair Freecam 的增強功能。"
@@ -73,18 +60,7 @@ tooltip = "Fair Freecam 的增強功能。"
   [freecam.config.utility.freezePlayer]
   label = "凍結玩家"
   "tooltip[0]" = "在 Fair Freecam 啟用時防止玩家移動。"
-  "tooltip[1]" = "§c警告：不建議在多人遊戲中使用。"
-
-[freecam.config.utility.interact.allow]
-label = "允許互動"
-"tooltip[0]" = "是否可以在 Fair Freecam 中與方塊/實體互動。"
-"tooltip[1]" = "§c警告：不建議在多人遊戲中使用。"
-
-[freecam.config.utility.interact.mode]
-label = "互動模式"
-tooltip = "方塊/實體互動的來源。"
-CAMERA = "攝影機"
-PLAYER = "玩家"
+  "tooltip[1]" = "僅限單人遊戲（不適用於區域網路或遠端伺服器）。"
 
 [freecam.config.servers]
 label = "多人遊戲選項"
@@ -109,7 +85,7 @@ label = "通知選項"
 tooltip = "顯示/隱藏通知"
 
   [freecam.config.notification.freecam]
-  label = "Freecam 通知"
+  label = "Fair Freecam 通知"
   tooltip = "在進入/離開 Fair Freecam 時通知你。"
 
   [freecam.config.notification.tripod]

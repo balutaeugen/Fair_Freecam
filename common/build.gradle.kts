@@ -35,7 +35,7 @@ loom {
     }
 }
 
-val i18nResources by configurations.registering {
+val i18nResources = configurations.register("i18nResources") {
     description = "The i18n project language files"
     isCanBeResolved = true
     isCanBeConsumed = false
@@ -48,7 +48,14 @@ val i18nResources by configurations.registering {
 dependencies {
     minecraft("com.mojang:minecraft:${meta.mc}")
     loomAdapter.applyMojangMappings()
-    modCompileOnly(libs.fabric.loader)
+    // Needed for @Environment annotations and EnvType enum, which are added to Minecraft by loom.
+    modCompileOnly(libs.fabric.loader) {
+        exclude(module = "sponge-mixin")
+        exclude(module = "mixinextras-fabric")
+    }
+    compileOnly(libs.sponge.mixin)
+    compileOnly(libs.mixinextras.common)
+    annotationProcessor(libs.mixinextras.common)
     compileOnly(project(":config"))
     i18nResources(project(":i18n"))
 }
@@ -61,15 +68,23 @@ tasks.processResources.map { it.destinationDir.resolve("freecam.accesswidener") 
 }
 
 tasks.processResources {
+    val mixinextras = libs.versions.mixinextras.get()
+
     from(i18nResources) {
         into("assets/${meta.id}/lang")
     }
 
     filesMatching("freecam-common.mixins.json5") {
-        expand("mixinCompatLevel" to "JAVA_${meta.javaVersion}")
+        expand(
+            "mixinCompatLevel" to "JAVA_${meta.javaVersion}",
+            "mixinExtrasMinVersion" to mixinextras,
+        )
     }
 
-    inputs.properties("java_version" to meta.javaVersion)
+    inputs.properties(
+        "java_version" to meta.javaVersion,
+        "mixinextras_version" to mixinextras,
+    )
 
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }

@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "تنظیمات فری کم"
+title = "تنظیمات Fair Freecam"
 
   [freecam.config.gui.fallback]
   title = "رابط کاربری گرافیکی پیکربندی در دسترس نیست."
@@ -49,19 +49,6 @@ tooltip = "ظاهر فری کم."
   label = "نمایش دست"
   tooltip = "اینکه دست خود را در فری کم ببینید."
 
-  [freecam.config.visual.fullBright]
-  label = "روشنایی کامل"
-  tooltip = "روشنایی را حین بودن در فری کم افزایش می دهد."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "نمایش مه غوطه وری"
-  tooltip = "اینکه شما یک پوششی از مه در زیر آب، گدازه یا برف پودر شده ببینید."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "پخش کننده طرح کلی"
-  "tooltip[0]" = "هنگام فعال کردن فری کم، یک طرح کلی به پخش‌کننده خود اعمال کنید."
-  "tooltip[1]" = 'همچنین می‌توان طرح کلی را با استفاده از کلید ترکیبی "Toggle Player Outline" کنترل کرد.'
-
 [freecam.config.utility]
 label = "تنظیمات کاربردی"
 tooltip = "بهبود های فری کم."
@@ -73,18 +60,7 @@ tooltip = "بهبود های فری کم."
   [freecam.config.utility.freezePlayer]
   label = "تثبیت بازیکن"
   "tooltip[0]" = "وقتی فری کم فعال است از حرکت بازیکن جلوگیری میکند."
-  "tooltip[1]" = "§cاخطار: استفاده در چند نفره توصیه نمی شود."
-
-[freecam.config.utility.interact.allow]
-label = "اجازه دادن به تعامل"
-"tooltip[0]" = "اینکه شما بتوانید با بلاک ها/انتیتی ها در فری کم تعامل کنید."
-"tooltip[1]" = "§cاخطار: استفاده در چند نفره توصیه نمی شود."
-
-[freecam.config.utility.interact.mode]
-label = "حالت تعامل"
-tooltip = "منبع تعامل با بلاک ها/انتیتی ها."
-CAMERA = "دوربین"
-PLAYER = "بازیکن"
+  "tooltip[1]" = "فقط تک‌نفره (در شبکهٔ محلی یا سرورهای راه دور در دسترس نیست)."
 
 [freecam.config.servers]
 label = "تنظیمات چند نفره"
@@ -109,7 +85,7 @@ label = "تنظیمات اعلان ها"
 tooltip = "نمایش یا پنهان کردن اعلان ها."
 
   [freecam.config.notification.freecam]
-  label = "اعلان های فری کم"
+  label = "اعلان‌های Fair Freecam"
   tooltip = "وقتی به فری کم وارد یا از آن خارج می شوید به شما اطلاع می دهد."
 
   [freecam.config.notification.tripod]

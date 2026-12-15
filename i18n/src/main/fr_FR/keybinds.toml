@@ -2,7 +2,7 @@
 controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "Basculer la caméra libre"
+toggle = "Activer/désactiver Fair Freecam"
 
   [key.freecam.controlPlayer]
   toggle = "Contrôler le joueur"
@@ -12,6 +12,3 @@ toggle = "Basculer la caméra libre"
 
   [key.freecam.config]
   open = "Interface de configuration"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Activer/désactiver le lecteur de contour"

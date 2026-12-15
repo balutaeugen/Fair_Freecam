@@ -38,10 +38,12 @@ include(
     "conventions",
     "i18n-plugin",
     "loom-adapter",
+    "fml-support",
     "metadata",
     "shadow",
     "release-metadata",
     "settings",
+    "svg-plugin",
 )
 
 project(":api:plugin").projectDir = file("api-plugin")

@@ -2,7 +2,7 @@
 controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "Alternar Freecam"
+toggle = "Ativar ou desativar Fair Freecam"
 
   [key.freecam.controlPlayer]
   toggle = "Controlar Jogador"
@@ -12,6 +12,3 @@ toggle = "Alternar Freecam"
 
   [key.freecam.config]
   open = "GUI de opções"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Alternar Contorno de Jogador"

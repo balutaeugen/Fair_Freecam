@@ -4,25 +4,26 @@
   "plugin": "net.xolt.freecam.FreecamMixinConfig",
   "compatibilityLevel": "${mixinCompatLevel}",
   "minVersion": "0.8",
+  "mixinextras": {
+    "minVersion": "${mixinExtrasMinVersion}"
+  },
   "client": [
     "AvatarRendererMixin",
     "CameraMixin",
     "ClientPacketListenerMixin",
     "EntityMixin",
     "EntityRenderDispatcherMixin",
-    "FullBrightMixin",
+    "FirstPersonHandRotationMixin",
+    "FirstPersonHandShadingMixin",
     "GameRendererMixin",
-    "GuiMixin",
-    //? if >=26.2
-    "HudMixin",
+    "HitTargetSourceMixin",
+    "HudItemOverlayMixin",
+    "HudPlayerMixin",
     "IrisHandRendererMixin",
+    "KeyboardInputMixin",
+    "KeyMappingMixin",
     //? if <1.21.6
     //"IrisShadowRendererMixin",
-    "ItemInHandRendererMixin",
-    //? if >=26.2 {
-    "LevelExtractorMixin",
-    //? } else if >=1.21.11
-    //"LevelRendererMixin",
     "LivingEntityMixin",
     "LocalPlayerMixin",
     "MinecraftMixin",

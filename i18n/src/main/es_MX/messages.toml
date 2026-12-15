@@ -1,6 +1,6 @@
 [freecam.msg]
-enabled = "Fair Freecam ha sido habilitado."
-disabled = "Fair Freecam ha sido deshabilitado."
+enabled = "Fair Freecam se ha activado."
+disabled = "Fair Freecam se ha desactivado."
 invalidRegex = "Regex inválido: %s"
 
   [freecam.msg.tripod]

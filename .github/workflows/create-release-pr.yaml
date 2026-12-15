@@ -1,0 +1,141 @@
+name: Create Release PR
+on:
+  workflow_call:
+    secrets:
+      FREECAM_CI_APP_PRIVATE_KEY:
+        required: false # Falls back to UPSTREAM_SYNC_TOKEN
+      UPSTREAM_SYNC_TOKEN:
+        required: false
+
+jobs:
+  create:
+    name: Create
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    concurrency:
+      group: fair-freecam-release
+      cancel-in-progress: false
+
+    permissions:
+      # Use the same permissions as the freecam-ci app,
+      # for testing on forks where the app is not configured
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Generate App Token
+        uses: actions/create-github-app-token@v3
+        if: vars.FREECAM_CI_APP_CLIENT_ID
+        id: app-token
+        with:
+          client-id: ${{ vars.FREECAM_CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FREECAM_CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Require a token that triggers CI
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "::error::Configure UPSTREAM_SYNC_TOKEN or the CI GitHub App"; exit 1; }
+
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: true
+          token: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
+
+      - name: Get GitHub App User ID
+        id: app-id
+        if: steps.app-token.outputs.app-slug
+        env:
+          APP_USERNAME: ${{ steps.app-token.outputs.app-slug }}[bot]
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: echo "app-id=$(gh api "/users/$APP_USERNAME" --jq .id)" >> "$GITHUB_OUTPUT"
+
+      - name: Configure git
+        env:
+          APP_USER_ID: ${{ steps.app-id.outputs.app-id || '41898282' }}
+          APP_USERNAME: ${{ steps.app-token.outputs.app-slug || 'github-actions' }}[bot]
+        run: |
+          git config --global user.name "$APP_USERNAME"
+          git config --global user.email "$APP_USER_ID+$APP_USERNAME@users.noreply.github.com"
+
+      - name: Install Knope
+        uses: knope-dev/action@v2.1.2
+        with:
+          # TODO: keep up to date
+          version: 0.23.0
+
+      # `PrepareRelease` throws `releases::no_release` when there are no changes documented.
+      # `allow_empty` suppresses the error, but no release is prepared.
+      # See: https://github.com/knope-dev/knope/issues/2010
+      - name: Normalize changeset
+        run: |
+          shopt -s nullglob
+          changes=( .changeset/*.md )
+          if [ ${#changes[@]} = 0 ]; then
+            printf '%s\n'  '---' 'default: invalid' '---' > .changeset/empty.md
+          fi
+
+      # `CreatePullRequest`'s `base` cannot be overridden dynamically, so patch the config file.
+      - name: Patch target branch
+        if: github.ref_name != 'main'
+        shell: python
+        run: |
+          "Replace CreatePullRequest base=main with the actual target branch"
+
+          import os
+          from pathlib import Path
+
+          old_base = 'base = "main"'
+          new_base = f'base = "{os.environ["GITHUB_REF_NAME"]}"'
+
+          cfg = Path("knope.toml")
+          content = cfg.read_text(encoding="utf-8")
+
+          count = content.count(old_base)
+          if count != 1:
+            raise SystemExit(f"::error file={cfg}::Found {count} occurrences of '{old_base}', expected exactly 1.")
+
+          new_content = content.replace(old_base, new_base, 1)
+          cfg.write_text(new_content, encoding="utf-8")
+
+      - name: Check existing release PR
+        id: existing
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          count="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "release/$GITHUB_REF_NAME" --state open --json number --jq length)"
+          echo "open=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Create release branch
+        if: steps.existing.outputs.open == '0'
+        run: git switch -c "release/$GITHUB_REF_NAME"
+
+      - name: Calculate calendar version
+        if: steps.existing.outputs.open == '0'
+        id: version
+        run: |
+          version="$(bash ci/next-calendar-version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cut calendar-version release
+        if: steps.existing.outputs.open == '0'
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          knope bump-version --override-version "$VERSION" --verbose
+
+      - name: Create release PR
+        if: steps.existing.outputs.open == '0'
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          branch="release/$GITHUB_REF_NAME"
+          expected="$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)"
+          git push --force-with-lease="refs/heads/$branch:$expected" --set-upstream origin "$branch"
+          knope create-pr --verbose

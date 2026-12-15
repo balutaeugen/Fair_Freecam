@@ -29,6 +29,20 @@ tasks.named<Jar>("jar") {
 }
 
 repositories {
+    maven("https://maven.neoforged.net/releases") {
+        name = "NeoForge"
+        content { includeGroup("net.neoforged") }
+    }
+    meta.deps["neoforge_pr"].takeUnless { it.isNullOrBlank() }?.let {
+        exclusiveContent {
+            forRepository {
+                maven("https://prmaven.neoforged.net/NeoForge/pr$it") {
+                    name = "NeoForge PR#$it"
+                }
+            }
+            filter { includeModule("net.neoforged", "neoforge") }
+        }
+    }
     exclusiveContent {
         forRepository {
             maven("https://maven.fabricmc.net") { name = "Fabric" }
@@ -42,9 +56,10 @@ repositories {
         filter { includeGroupAndSubgroups("org.spongepowered") }
     }
     exclusiveContent {
-        forRepository {
-            maven("https://maven.shedaniel.me") { name = "Shedaniel" }
-        }
+        forRepositories(
+            maven("https://maven.shedaniel.me") { name = "Shedaniel" },
+            maven("https://maven.architectury.dev" ) { name = "Architectury" },
+        )
         filter { includeGroup("me.shedaniel.cloth") }
     }
     exclusiveContent {
@@ -57,17 +72,31 @@ repositories {
 
     // Manually register the LWJGL repository. Otherwise, Loom tries to inject it
     // dynamically, causing premature repository resolution errors.
+    // Avoid matching '-mojang' versions in the exclusiveContent filter, allowing
+    // Gradle to find them on 'libraries.minecraft.net'.
     findByName("MavenCentralLWJGL") ?: exclusiveContent {
-        forRepositories(mavenCentral {
-            name = "MavenCentralLWJGL"
-            content { includeGroup("org.lwjgl") }
-        })
-        filter { includeGroup("org.lwjgl") }
+        forRepositories(mavenCentral { name = "MavenCentralLWJGL" })
+        filter { includeVersionByRegex("""org\.lwjgl""", ".*", """^(?!.*-mojang).*""") }
+    }
+
+    // Fletching Table automatically adds KikuGui repositories.
+    // We apply content filtering to prevent an outage affecting unrelated dependencies.
+    withType<MavenArtifactRepository>().configureEach {
+        if (url.host == "maven.kikugie.dev") {
+            content { includeGroupAndSubgroups("dev.kikugie") }
+        }
     }
 
     mavenCentral()
 }
 
+val extraResources = configurations.create("extraResources") {
+    description = "Additional resources added to processResources."
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
 tasks.processResources {
+    from(extraResources)
     dependsOn(tasks.named("stonecutterGenerate"))
 }

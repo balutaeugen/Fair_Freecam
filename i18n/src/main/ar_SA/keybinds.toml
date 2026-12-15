@@ -1,17 +1,14 @@
 [key.category.freecam]
-controls = "فري كام"
+controls = "Fair Freecam"
 
 [key.freecam]
-toggle = "تبديل فري كام"
+toggle = "تشغيل أو إيقاف Fair Freecam"
 
   [key.freecam.controlPlayer]
-  toggle = "تحكم اللاعب"
+  toggle = "التحكم باللاعب"
 
   [key.freecam.tripod]
-  reset = "ضبت الترايبود"
+  reset = "إعادة ضبط الكاميرا الثابتة"
 
   [key.freecam.config]
-  open = "قائمة الضبط"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Toggle Outline Player"
+  open = "واجهة الإعدادات"

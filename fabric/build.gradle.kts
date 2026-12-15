@@ -50,7 +50,16 @@ val fabricApiVersion = requireNotNull(meta.deps["fabric_api"]) {
 dependencies {
     minecraft("com.mojang:minecraft:${meta.mc}")
     loomAdapter.applyMojangMappings()
-    modImplementation(libs.fabric.loader)
+    modImplementation(libs.fabric.loader) {
+        exclude(module = "mixinextras-fabric")
+    }
+
+    // Bundle the MixinExtras we build against
+    libs.mixinextras.fabric.let { dep ->
+        implementation(dep)
+        annotationProcessor(dep)
+        include(dep)
+    }
 
     fabricApiModules.forEach { name ->
         include(modImplementation(fabricApi.module(name, fabricApiVersion))!!)
@@ -66,6 +75,8 @@ dependencies {
         exclude(module = "fabric-loader")
     }
 
+    // ModMenu renders the icon at (64px * GUI_SCALE)
+    extraResources(project(":branding", configuration = "icon_128"))
     bundle(api(project(":config"))!!)
 
     sc.node.sibling("cloth-config")?.let {
@@ -98,14 +109,14 @@ loom {
     runs {
         getByName("client") {
             client()
-            configName = "Fabric Client"
-            ideConfigGenerated(true)
+            displayName = "Fabric Client"
+            generateRunConfig = true
         }
         getByName("server") {
 //            server()
-//            configName = "Fabric Server"
-//            ideConfigGenerated(true)
-            ideConfigGenerated(false)
+//            displayName = "Fabric Server"
+//            generateRunConfig = true
+            generateRunConfig = false
         }
     }
 }
@@ -131,7 +142,10 @@ tasks.generateReleaseMetadata {
 }
 
 tasks {
-    val generateModJson by registering(FabricModJsonV1Task::class) {
+    val modJsonTask = register<FabricModJsonV1Task>("generateModJson") {
+        group = "fabric"
+        description = "Generate fabric.mod.json"
+
         outputFile = layout.buildDirectory.dir("generated/mod-json").map {
             it.file("fabric.mod.json")
         }
@@ -158,7 +172,9 @@ tasks {
             }
 
             depends("minecraft", meta.reqs["mc"]?.toString() ?: error("${project.path} missing reqs.mc"))
-            depends("fabricloader", meta.reqs["fabric_loader"]?.toString() ?: error("${project.path} missing reqs.fabric_loader"))
+            // Match MixinExtras' fabric-loader requirement, because fabric-loader provides mixin itself
+            // https://github.com/LlamaLad7/MixinExtras/blob/0.5.5/platform/fabric/src/main/resources/fabric.mod.json#L23
+            depends("fabricloader", ">=0.14.25")
             fabricApiModules.forEach { depends(it, "*") }
             recommends("modmenu", "*")
 
@@ -182,13 +198,23 @@ tasks {
     }
 
     processResources {
-        from(generateModJson)
+        val mixinextras = libs.versions.mixinextras.get()
+
+        from(modJsonTask)
+
+        rename("icon-128.png", "icon.png")
 
         filesMatching("freecam-fabric.mixins.json5") {
-            expand("mixinCompatLevel" to "JAVA_${meta.javaVersion}")
+            expand(
+                "mixinCompatLevel" to "JAVA_${meta.javaVersion}",
+                "mixinExtrasMinVersion" to mixinextras,
+            )
         }
 
-        inputs.properties("java_version" to meta.javaVersion)
+        inputs.properties(
+            "java_version" to meta.javaVersion,
+            "mixinextras_version" to mixinextras,
+        )
     }
 
     if (loomAdapter.hasMappings) {

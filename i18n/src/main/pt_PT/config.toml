@@ -6,7 +6,7 @@ title = "Definições do Fair Freecam"
 
 [freecam.config.controls]
 label = "Atalhos"
-tooltip = "Atalhos do Fair Freecam"
+tooltip = "Atalhos do Fair Freecam."
 
 [freecam.config.movement]
 label = "Definições de Movimento"
@@ -49,19 +49,6 @@ tooltip = "O visual do freecam."
   label = "Mostrar Mão"
   tooltip = "Se podes ver a tua mão no freecam."
 
-  [freecam.config.visual.fullBright]
-  label = "Brilho Maximizado"
-  tooltip = "Amplia o brilho ao máximo enquanto no freecam."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Mostrar Neblina de Submersão"
-  tooltip = "Se podes ver uma sobreposição de neblina debaixo d'água, d'lava ou de neve em pó."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Contorno de Jogador"
-  "tooltip[0]" = "Aplica um contorno no seu jogador ao ativar o Freecam."
-  "tooltip[1]" = 'O contorno pode ser controlado a utilizar o atalho "Alternar Contorno de Jogador".'
-
 [freecam.config.utility]
 label = "Utilitários"
 tooltip = "Reajustes no freecam."
@@ -73,18 +60,7 @@ tooltip = "Reajustes no freecam."
   [freecam.config.utility.freezePlayer]
   label = "Congelar Jogador"
   "tooltip[0]" = "Previne o movimento do jogador caso o freecam esteja ativo."
-  "tooltip[1]" = "§cAVISO: O Uso multijogador não é recomendado."
-
-[freecam.config.utility.interact.allow]
-label = "Permitir Interação"
-"tooltip[0]" = "Se tu podes interagir com blocos/entidades no freecam."
-"tooltip[1]" = "§cAVISO: O Uso multijogador não é recomendado."
-
-[freecam.config.utility.interact.mode]
-label = "Modo de Interação"
-tooltip = "A fonte das interações com blocos/entidades."
-CAMERA = "Câmara"
-PLAYER = "Jogador"
+  "tooltip[1]" = "Apenas no modo de um jogador (indisponível em LAN ou servidores remotos)."
 
 [freecam.config.servers]
 label = "Multijogador"

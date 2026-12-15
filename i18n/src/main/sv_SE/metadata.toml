@@ -1,2 +1,2 @@
 [freecam.mod]
-description = "En mycket anpassningsbar freecam mod."
+description = "En fri kameramod med kollisioner, utan passage genom block, full ljusstyrka eller interaktioner från kameran."

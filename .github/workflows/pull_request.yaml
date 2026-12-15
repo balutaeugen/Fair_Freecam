@@ -1,0 +1,118 @@
+name: PR
+
+on:
+  pull_request:
+
+# Group workflow runs by PR number.
+# New runs cancel any pending run.
+# In-progress runs are asked to stop.
+concurrency:
+  group: pull_request-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    name: Setup
+    uses: $/.github/workflows/prepare.yaml
+    permissions:
+      contents: read
+    with:
+      matrix: true
+
+  lint:
+    name: Lint
+    uses: $/.github/workflows/lint.yaml
+    permissions:
+      contents: read
+      security-events: write
+
+  build:
+    name: Build
+    uses: $/.github/workflows/build.yaml
+    needs: prepare
+    permissions:
+      contents: read
+    with:
+      matrix: ${{ needs.prepare.outputs.matrix }}
+
+  publish:
+    if: needs.prepare.outputs.unreleased == 'true'
+    name: Publish
+    uses: $/.github/workflows/publish.yaml
+    needs:
+      - prepare
+      - build
+    permissions:
+      contents: write # Needs to match publish.yaml job permissions
+    with:
+      from-build: true
+      expected-version: ${{ needs.prepare.outputs.version }}
+      dry-run: true
+
+  # This meta-job exists only as a target for the 'required status checks' ruleset.
+  # It 'needs' all jobs that block merging a PR. Update the 'needs' list as CI requirements evolve.
+  status:
+    # Important: do not rename this job!
+    # The job name is the unique identifier used by required status checks.
+    name: Required checks
+    if: always()
+    runs-on: ubuntu-slim
+    permissions: {}
+
+    needs:
+      - prepare
+      - lint
+      - build
+      - publish
+
+    steps:
+      - name: Check results
+        shell: python
+        env:
+          PREPARE: ${{ needs.prepare.result }}
+          LINT: ${{ needs.lint.result }}
+          BUILD: ${{ needs.build.result }}
+          PUBLISH: ${{ needs.publish.result }}
+          UNRELEASED: ${{ needs.prepare.outputs.unreleased }}
+        run: |
+          import os, sys
+
+          ok = all(os.environ[name] == "success" for name in ("PREPARE", "LINT", "BUILD"))
+          expected = "success" if os.environ["UNRELEASED"] == "true" else "skipped"
+          sys.exit(not (ok and os.environ["PUBLISH"] == expected))
+
+      - name: Record validated merge candidate
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'upstream/release-'))
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          jq -n --argjson pr "$PR_NUMBER" \
+            --arg head_sha "$HEAD_SHA" --arg head_ref "$HEAD_REF" \
+            --arg base_sha "$BASE_SHA" --arg base_ref "$BASE_REF" \
+            --arg merge_sha "$GITHUB_SHA" --arg run_id "$GITHUB_RUN_ID" \
+            --arg run_attempt "$GITHUB_RUN_ATTEMPT" \
+            '{pr: $pr, head_sha: $head_sha, head_ref: $head_ref, base_sha: $base_sha, base_ref: $base_ref, merge_sha: $merge_sha, run_id: $run_id, run_attempt: $run_attempt}' \
+            > "$RUNNER_TEMP/auto-merge.json"
+
+      - name: Upload validation receipt
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'upstream/release-'))
+        uses: actions/upload-artifact@v7
+        with:
+          name: auto-merge-proof-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/auto-merge.json
+          if-no-files-found: error
+          retention-days: 2

@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "Fiar Freecam Options"
+title = "Fair Freecam Options"
 fallback.title = "Config GUI not available."
 
 [freecam.config.controls]
@@ -38,16 +38,6 @@ showPlayer.tooltip = "Shows your player in its original position."
 showHand.label = "Show Hand"
 showHand.tooltip = "Whether you can see your hand in freecam."
 
-fullBright.label = "Full Brightness"
-fullBright.tooltip = "Increases brightness while in freecam."
-
-showSubmersionFog.label = "Show Submersion Fog"
-showSubmersionFog.tooltip = "Whether you see a fog overlay underwater, in lava, or powdered snow."
-
-outlinePlayer.label = "Outline Player"
-outlinePlayer."tooltip[0]" = "Apply an outline to your player when activating Freecam."
-outlinePlayer."tooltip[1]" = "The outline can also be controlled using the \"Toggle Player Outline\" keybind."
-
 [freecam.config.utility]
 label = "Utility Options"
 tooltip = "Fair Freecam enhancements."
@@ -57,15 +47,7 @@ disableOnDamage.tooltip = "Disables freecam when damage is received."
 
 freezePlayer.label = "Freeze Player"
 freezePlayer."tooltip[0]" = "Prevents player movement while freecam is active."
-freezePlayer."tooltip[1]" = "§cWARNING: Multiplayer usage not advised."
-
-interact.allow.label = "Allow Interaction"
-interact.allow."tooltip[0]" = "Whether you can interact with blocks/entities in freecam."
-interact.allow."tooltip[1]" = "§cWARNING: Multiplayer usage not advised."
-interact.mode.label = "Interaction Mode"
-interact.mode.tooltip = "The source of block/entity interactions."
-interact.mode.CAMERA = "Camera"
-interact.mode.PLAYER = "Player"
+freezePlayer."tooltip[1]" = "Singleplayer only (not available on LAN or remote servers)."
 
 [freecam.config.servers]
 label = "Multiplayer Options"

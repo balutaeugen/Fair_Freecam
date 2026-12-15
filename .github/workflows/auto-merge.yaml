@@ -1,0 +1,137 @@
+name: Auto-merge validated release PR
+
+# Run trusted workflow code from the default branch, not from the PR.
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- same-repo release branches only; never check out or execute PR code; receipt is validated as data.
+    workflows: ["PR"]
+    types: [completed]
+    branches: ['release/**', 'upstream/release-*']
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (startsWith(github.event.workflow_run.head_branch, 'release/') ||
+       startsWith(github.event.workflow_run.head_branch, 'upstream/release-'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: fair-freecam-auto-merge
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Download validation receipt
+        uses: actions/download-artifact@v8
+        with:
+          name: auto-merge-proof-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/validation
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify successful CI and merge candidate
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/validation/auto-merge.json"
+          jq -e --arg id "$RUN_ID" --arg attempt "$RUN_ATTEMPT" \
+            --arg sha "$HEAD_SHA" --arg ref "$HEAD_REF" '
+            .run_id == $id and .run_attempt == $attempt and
+            .head_sha == $sha and .head_ref == $ref and
+            (.pr | type == "number" and . > 0 and floor == .) and
+            (.base_sha | type == "string" and test("^[a-f0-9]{40}$")) and
+            (.merge_sha | type == "string" and test("^[a-f0-9]{40}$")) and
+            (.base_ref | type == "string")' "$receipt" >/dev/null
+
+          number="$(jq -r .pr "$receipt")"
+          base="$(jq -r .base_ref "$receipt")"
+          base_sha="$(jq -r .base_sha "$receipt")"
+          merge_sha="$(jq -r .merge_sha "$receipt")"
+
+          # Limit auto-merging to the branches created by our two release workflows.
+          if [[ "$HEAD_REF" == upstream/release-* ]]; then
+            [[ "$base" == main ]]
+          elif [[ "$HEAD_REF" == release/main || "$HEAD_REF" == release/version/* ]]; then
+            [[ "$HEAD_REF" == "release/$base" ]]
+          else
+            exit 1
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e \
+            --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" \
+            --arg attempt "$RUN_ATTEMPT" --argjson pr "$number" '
+            .event == "pull_request" and .status == "completed" and .conclusion == "success" and
+            .path == ".github/workflows/pull_request.yaml" and
+            .head_sha == $sha and .head_repository.full_name == $repo and
+            (.run_attempt | tostring) == $attempt and
+            any(.pull_requests[]; .number == $pr)' >/dev/null
+
+          jobs="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100")"
+          jq -e '
+            [.[].jobs[]] as $jobs |
+            ["Required checks", "Setup / CI", "Lint / Validation", "Lint / Zizmor",
+             "Build / All Minecraft versions", "Build / Core", "Build / Tooling",
+             "Build / Release metadata", "Publish / Modrinth"] |
+            all(.[]; . as $name | ([$jobs[] | select(.name == $name)] |
+              length == 1 and .[0].conclusion == "success"))
+          ' <<< "$jobs" >/dev/null || { echo "::error::One or more expected validations did not pass"; exit 1; }
+
+          # Confirm the live PR still refers to the exact head and base that CI validated.
+          pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")"
+          if ! jq -e --arg sha "$HEAD_SHA" --arg ref "$HEAD_REF" \
+            --arg base "$base" --arg base_sha "$base_sha" --arg merge "$merge_sha" \
+            --arg repo "$GITHUB_REPOSITORY" '
+            .state == "open" and (.draft | not) and .mergeable == true and
+            .mergeable_state == "clean" and .head.repo.full_name == $repo and
+            .base.repo.full_name == $repo and .head.sha == $sha and .head.ref == $ref and
+            .base.ref == $base and .base.sha == $base_sha and .merge_commit_sha == $merge' \
+            <<< "$pr" >/dev/null; then
+            echo "::notice::PR is no longer the validated, mergeable candidate. Leave it open for fresh CI or review."
+            exit 0
+          fi
+
+          {
+            echo "number=$number"
+            echo "base_sha=$base_sha"
+            echo "merge_sha=$merge_sha"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Merge validated release PR
+        if: steps.candidate.outputs.number != ''
+        env:
+          # GITHUB_TOKEN merges do not trigger the Push publication workflow.
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+          PR_NUMBER: ${{ steps.candidate.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          BASE_SHA: ${{ steps.candidate.outputs.base_sha }}
+          MERGE_SHA: ${{ steps.candidate.outputs.merge_sha }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::UPSTREAM_SYNC_TOKEN is required for auto-merge"; exit 1; }
+
+          # Recheck immediately before merging. Never override branch protection.
+          pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
+          if ! jq -e --arg head "$HEAD_SHA" --arg base "$BASE_SHA" --arg merge "$MERGE_SHA" '
+            .state == "open" and (.draft | not) and .mergeable == true and
+            .mergeable_state == "clean" and .head.sha == $head and
+            .base.sha == $base and .merge_commit_sha == $merge' <<< "$pr" >/dev/null; then
+            echo "::notice::PR changed after validation; leaving it open"
+            exit 0
+          fi
+
+          # Merge commits preserve upstream ancestry. The API rejects a changed head SHA.
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/merge" \
+            -f sha="$HEAD_SHA" -f merge_method=merge | jq -e '.merged == true'

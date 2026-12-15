@@ -14,6 +14,21 @@ public class ModConfigDTO implements RawJsonHolder {
     @Override
     public void setRawJson(@Nullable JsonObject rawJson) {
         this.rawJson = rawJson;
+        // Do not retain removed Fair Freecam options when saving an older configuration.
+        if (rawJson != null) {
+            rawJson.remove("collision");
+            if (rawJson.has("utility") && rawJson.get("utility").isJsonObject()) {
+                JsonObject utility = rawJson.getAsJsonObject("utility");
+                utility.remove("allowInteract");
+                utility.remove("interactionMode");
+            }
+        }
+        if (rawJson != null && rawJson.has("visual") && rawJson.get("visual").isJsonObject()) {
+            JsonObject visual = rawJson.getAsJsonObject("visual");
+            visual.remove("showSubmersion");
+            visual.remove("outlinePlayer");
+            visual.remove("fullBright");
+        }
     }
 
     @Override
@@ -28,38 +43,17 @@ public class ModConfigDTO implements RawJsonHolder {
         public double verticalSpeed = 1.0;
     }
 
-    public CollisionConfig collision = new CollisionConfig();
-    public static class CollisionConfig {
-        public boolean ignoreTransparent = false;
-        public boolean ignoreOpenable = false;
-        public boolean ignoreCustom = false;
-
-        public CollisionWhitelist whitelist = new CollisionWhitelist();
-        public static class CollisionWhitelist {
-            public List<String> ids = new ArrayList<>();
-            public List<String> patterns = new ArrayList<>();
-        }
-
-        public boolean ignoreAll = true;
-        public boolean alwaysCheck = false;
-    }
-
     public VisualConfig visual = new VisualConfig();
     public static class VisualConfig {
         public Perspective perspective = Perspective.INSIDE;
         public boolean showPlayer = true;
         public boolean showHand = false;
-        public boolean fullBright = false;
-        public boolean showSubmersion = false;
-        public boolean outlinePlayer = false;
     }
 
     public UtilityConfig utility = new UtilityConfig();
     public static class UtilityConfig {
         public boolean disableOnDamage = true;
         public boolean freezePlayer = false;
-        public boolean allowInteract = false;
-        public InteractionMode interactionMode = InteractionMode.CAMERA;
     }
 
     public ServerConfig servers = new ServerConfig();
@@ -75,10 +69,6 @@ public class ModConfigDTO implements RawJsonHolder {
     public static class NotificationConfig {
         public boolean notifyFreecam = true;
         public boolean notifyTripod = true;
-    }
-
-    public enum InteractionMode {
-        CAMERA, PLAYER
     }
 
     public enum ServerRestriction {

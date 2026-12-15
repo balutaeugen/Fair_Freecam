@@ -49,19 +49,6 @@ tooltip = "Wygląd wolnej kamery."
   label = "Pokaż rękę"
   tooltip = "Czy widzisz swoją rękę w wolnej kamerze."
 
-  [freecam.config.visual.fullBright]
-  label = "Pełna jasność"
-  tooltip = "Zwiększa jasność w freecam."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Pokaż mgłę przy zanurzeniu"
-  tooltip = "Czy widzisz nakładkę mgły pod wodą, w lawie czy na śniegu."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Gracz obrysu"
-  "tooltip[0]" = "Zastosuj obrys do swojego gracza podczas aktywacji Freecam."
-  "tooltip[1]" = 'Obrys może być również kontrolowany za pomocą klawisza "Przełącz obrys gracza".'
-
 [freecam.config.utility]
 label = "Opcje użytkowe"
 tooltip = "Rozszerzenia wolnej kamery."
@@ -73,18 +60,7 @@ tooltip = "Rozszerzenia wolnej kamery."
   [freecam.config.utility.freezePlayer]
   label = "Zamroź Gracza"
   "tooltip[0]" = "Zapobiega poruszaniu się gracza, gdy wolna kamera jest aktywna."
-  "tooltip[1]" = "§cOSTRZEŻENIE: Użycie w trybie dla wielu graczy nie jest zalecane."
-
-[freecam.config.utility.interact.allow]
-label = "Zezwalaj na interakcję"
-"tooltip[0]" = "Czy możesz wchodzić w interakcje z blokami/bytami w trybie wolnej kamery."
-"tooltip[1]" = "§cOSTRZEŻENIE: Użycie w trybie dla wielu graczy nie jest zalecane."
-
-[freecam.config.utility.interact.mode]
-label = "Tryb interaktywny"
-tooltip = "Źródło interakcji blok/istota."
-CAMERA = "Kamera"
-PLAYER = "Gracz"
+  "tooltip[1]" = "Tylko w trybie jednoosobowym (niedostępne w LAN i na serwerach zdalnych)."
 
 [freecam.config.servers]
 label = "Opcje gry wieloosobowej"
@@ -109,7 +85,7 @@ label = "Opcje powiadomień"
 tooltip = "Pokaż/Ukryj powiadomienia."
 
   [freecam.config.notification.freecam]
-  label = "Powiadomienia wolnej kamery"
+  label = "Powiadomienia Fair Freecam"
   tooltip = "Powiadamia o wejściu/wyjściu z wolnej kamery."
 
   [freecam.config.notification.tripod]

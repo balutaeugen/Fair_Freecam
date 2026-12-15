@@ -9,4 +9,4 @@ invalidRegex = "Ogiltig regex: %s"
   reset = "Återställ kamera %s"
 
   [freecam.msg.restricted]
-  server = "Fair Freecam är begränsad på den aktuella servern (%s)."
+  server = "Fair Freecam är begränsat på den aktuella servern (%s)."

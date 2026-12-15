@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "Fair Freecamのオプション"
+title = "Fair Freecamの設定"
 
   [freecam.config.gui.fallback]
   title = "コンフィグGUIが利用できません。"
@@ -49,19 +49,6 @@ tooltip = "Fair Freecamの外観。"
   label = "手を表示"
   tooltip = "Fair Freecamで自分の手が見えるかどうか。"
 
-  [freecam.config.visual.fullBright]
-  label = "最大の明るさ"
-  tooltip = "Fair Freecam時の明るさを上げる。"
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "水没霧を表示"
-  tooltip = "水中、溶岩、または粉雪の中で霧がかかっているのが見えるかどうか。"
-
-  [freecam.config.visual.outlinePlayer]
-  label = "アウトラインプレイヤー"
-  "tooltip[0]" = "フリーカムを有効にすると、プレイヤーにアウトラインを適用します。"
-  "tooltip[1]" = "アウトラインは、「トグルプレーヤーアウトライン」キーバインドを使用して制御することもできます。"
-
 [freecam.config.utility]
 label = "ユーティリティオプション"
 tooltip = "Fair Freecamの機能強化。"
@@ -73,18 +60,7 @@ tooltip = "Fair Freecamの機能強化。"
   [freecam.config.utility.freezePlayer]
   label = "フリーズプレイヤー"
   "tooltip[0]" = "フリーカムがアクティブな間、プレーヤーの移動を防ぎます。"
-  "tooltip[1]" = "§c警告: マルチプレイヤーでの使用はお勧めしません。"
-
-[freecam.config.utility.interact.allow]
-label = "インタラクションを許可する"
-"tooltip[0]" = "Fair Freecamでブロック/エンティティを操作できるかどうか。"
-"tooltip[1]" = "§c警告: マルチプレイヤーでの使用はお勧めしません。"
-
-[freecam.config.utility.interact.mode]
-label = "インタラクションモード"
-tooltip = "ブロック/エンティティ相互作用のソース。"
-CAMERA = "カメラ"
-PLAYER = "プレーヤー"
+  "tooltip[1]" = "シングルプレイ専用（LANやリモートサーバーでは使用できません）。"
 
 [freecam.config.servers]
 label = "マルチプレイヤーオプション"
@@ -109,7 +85,7 @@ label = "通知オプション"
 tooltip = "通知を表示または非表示にします。"
 
   [freecam.config.notification.freecam]
-  label = "Fair Freecam通知"
+  label = "Fair Freecamの通知"
   tooltip = "Fair Freecamへの入室/退室を通知します。"
 
   [freecam.config.notification.tripod]

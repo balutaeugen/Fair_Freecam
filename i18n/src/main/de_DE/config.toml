@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "Fair Freecam Optionen"
+title = "Fair Freecam – Einstellungen"
 
   [freecam.config.gui.fallback]
   title = "Konfigurations-GUI nicht verfügbar."
@@ -49,19 +49,6 @@ tooltip = "Das Aussehen von Fair Freecam."
   label = "Hand anzeigen"
   tooltip = "Ob deine Hand in Fair Freecam zu sehen ist."
 
-  [freecam.config.visual.fullBright]
-  label = "Volle Helligkeit"
-  tooltip = "Erhöht Helligkeit im Fair Freecam."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Unterwassernebel anzeige"
-  tooltip = "Ob du Nebel Unterwasser, in Lava oder in Pulverschnee siehst."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Kontur-Spieler"
-  "tooltip[0]" = "Wenden Sie beim Aktivieren von Freecam eine Umrisslinie auf Ihren Spieler zu."
-  "tooltip[1]" = 'Die Umrisslinie kann auch mit der Tastatur "Spieler Outline umschalten" gesteuert werden.'
-
 [freecam.config.utility]
 label = "Utility Optionen"
 tooltip = "Fair Freecam Verbesserungen."
@@ -73,18 +60,7 @@ tooltip = "Fair Freecam Verbesserungen."
   [freecam.config.utility.freezePlayer]
   label = "Spieler einfrieren"
   "tooltip[0]" = "Verhindert Spieler Bewegung, während Fair Freecam aktiviert ist."
-  "tooltip[1]" = "$cWARNUNG: Mehrspielernutzung nicht empfohlen."
-
-[freecam.config.utility.interact.allow]
-label = "Interaktion erlauben"
-"tooltip[0]" = "Ob du mit Blöcken/Entities im Fair Freecam interagieren kannst."
-"tooltip[1]" = "$cWARNUNG: Mehrspielernutzung nicht empfohlen."
-
-[freecam.config.utility.interact.mode]
-label = "Interaktionsmodus"
-tooltip = "Die Quelle für Block/Entität Interaktionen."
-CAMERA = "Kamera"
-PLAYER = "Spieler"
+  "tooltip[1]" = "Nur im Einzelspieler verfügbar (nicht im LAN oder auf Servern)."
 
 [freecam.config.servers]
 label = "Mehrspieler Optionen"
@@ -109,7 +85,7 @@ label = "Benachrichtigungsoptionen"
 tooltip = "Benachrichtigungen anzeigen oder verstecken."
 
   [freecam.config.notification.freecam]
-  label = "Fair Freecam Benachrichtigungen"
+  label = "Fair Freecam-Benachrichtigungen"
   tooltip = "Benachrichtigt dich, wenn du freecam betrittst/verlässt."
 
   [freecam.config.notification.tripod]

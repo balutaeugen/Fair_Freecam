@@ -1,2 +1,2 @@
 [freecam.mod]
-description = "A highly customizable freecam mod."
+description = "A collision-aware freecam mod without noclip, fullbright, or camera-based interactions."

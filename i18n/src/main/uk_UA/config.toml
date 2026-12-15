@@ -1,5 +1,5 @@
 [freecam.config.gui]
-title = "Параметри Fair Freecam"
+title = "Налаштування Fair Freecam"
 
   [freecam.config.gui.fallback]
   title = "Налаштування графічного інтерфейсу недоступне."
@@ -49,19 +49,6 @@ tooltip = "Вигляд freecam."
   label = "Показувати руку"
   tooltip = "Чи видно вашу руку в режимі вільної камери."
 
-  [freecam.config.visual.fullBright]
-  label = "Максимальна яскравість"
-  tooltip = "Збільшує яскравість в режимі вільної камери."
-
-  [freecam.config.visual.showSubmersionFog]
-  label = "Показувати ефект занурення"
-  tooltip = "Чи будете ви бачити туман під водою, у лаві або в сипкому снігу."
-
-  [freecam.config.visual.outlinePlayer]
-  label = "Автоматичний окреслювач гравця"
-  "tooltip[0]" = "Застосовує контур до вашого гравця під час активації вільної камери."
-  "tooltip[1]" = 'Контуром також можна керувати за допомогою прив’язки клавіш "Перемикач контур гравця".'
-
 [freecam.config.utility]
 label = "Параметри корисности"
 tooltip = "Покращення Fair Freecam."
@@ -73,18 +60,7 @@ tooltip = "Покращення Fair Freecam."
   [freecam.config.utility.freezePlayer]
   label = "Заморозити гравця"
   "tooltip[0]" = "Запобігає переміщенню гравця під час активної вільної камери."
-  "tooltip[1]" = "§ПОПЕРЕДЖЕННЯ: Не рекомендується використовувати в багатокористувацькій грі."
-
-[freecam.config.utility.interact.allow]
-label = "Дозволити взаємодію"
-"tooltip[0]" = "Чи можна взаємодіяти з блоками / сутностями в режимі вільної камери."
-"tooltip[1]" = "§ПОПЕРЕДЖЕННЯ: Не рекомендується використовувати в багатокористувацькій грі."
-
-[freecam.config.utility.interact.mode]
-label = "Режим взаємодії"
-tooltip = "Джерело взаємодії між блоком/сутністю."
-CAMERA = "Камера"
-PLAYER = "Гравець"
+  "tooltip[1]" = "Лише в одиночній грі (недоступно в локальній мережі та на віддалених серверах)."
 
 [freecam.config.servers]
 label = "Параметри багатокористувацької гри"

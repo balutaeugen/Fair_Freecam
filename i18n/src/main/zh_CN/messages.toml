@@ -9,4 +9,4 @@ invalidRegex = "无效的正则表达式：%s"
   reset = "重置视角 %s"
 
   [freecam.msg.restricted]
-  server = "Freecam 在本服务器禁止使用。（%s）"
+  server = "当前服务器限制使用 Fair Freecam（%s）。"

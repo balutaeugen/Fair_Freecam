@@ -1,2 +1,2 @@
 [freecam.mod]
-description = "一款高度可定制的自由视角模组。"
+description = "保留碰撞检测的自由视角模组，不支持穿墙、全亮或从摄像机位置进行交互。"

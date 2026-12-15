@@ -9,6 +9,7 @@ import me.shedaniel.clothconfig2.impl.builders.SubCategoryBuilder;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.xolt.freecam.config.ModBindings;
+import net.xolt.freecam.config.ModConfig;
 import net.xolt.freecam.config.controller.ConfigController;
 import net.xolt.freecam.config.model.FlightMode;
 import net.xolt.freecam.config.model.ModConfigDTO;
@@ -78,6 +79,7 @@ public class ModConfigScreenFactory {
         Stream.of(
                 controlsCategory(entryBuilder),
                 movementCategory(entryBuilder),
+
                 visualCategory(entryBuilder),
                 utilityCategory(entryBuilder),
                 serversCategory(entryBuilder),
@@ -178,24 +180,6 @@ public class ModConfigScreenFactory {
                 .setSaveConsumer(value -> config().visual.showPlayer = value)
                 .build();
 
-        // Outline Player is only implemented for 1.21.11+
-        // TODO: backport to older versions
-        // See https://github.com/MinecraftFreecam/Freecam/pull/340
-        //? if >=1.21.11 {
-        BooleanListEntry outlinePlayer = entryBuilder.startBooleanToggle(
-                Component.translatable("freecam.config.visual.outlinePlayer.label"),
-                config().visual.outlinePlayer)
-            .setTooltip(
-                Component.translatable("freecam.config.visual.outlinePlayer.tooltip[0]"),
-                Component.translatable("freecam.config.visual.outlinePlayer.tooltip[1]")
-            )
-            .setDefaultValue(defaults().visual.outlinePlayer)
-            .setSaveConsumer(value -> config().visual.outlinePlayer = value)
-            //? if cloth_dependencies
-            .setRequirement(showPlayer::getValue)
-            .build();
-        //?}
-
         BooleanListEntry showHand = entryBuilder.startBooleanToggle(
                         Component.translatable("freecam.config.visual.showHand.label"),
                         config().visual.showHand)
@@ -204,31 +188,11 @@ public class ModConfigScreenFactory {
                 .setSaveConsumer(value -> config().visual.showHand = value)
                 .build();
 
-        BooleanListEntry fullBright = entryBuilder.startBooleanToggle(
-                        Component.translatable("freecam.config.visual.fullBright.label"),
-                        config().visual.fullBright)
-                .setTooltip(Component.translatable("freecam.config.visual.fullBright.tooltip"))
-                .setDefaultValue(defaults().visual.fullBright)
-                .setSaveConsumer(value -> config().visual.fullBright = value)
-                .build();
-
-        BooleanListEntry showSubmersion = entryBuilder.startBooleanToggle(
-                        Component.translatable("freecam.config.visual.showSubmersionFog.label"),
-                        config().visual.showSubmersion)
-                .setTooltip(Component.translatable("freecam.config.visual.showSubmersionFog.tooltip"))
-                .setDefaultValue(defaults().visual.showSubmersion)
-                .setSaveConsumer(value -> config().visual.showSubmersion = value)
-                .build();
-
         // Add entries to the sub-category
         Stream.of(
                 perspective,
                 showPlayer,
-                //? if >=1.21.11
-                outlinePlayer,
-                showHand,
-                fullBright,
-                showSubmersion
+                showHand
         ).forEach(builder::add);
 
         return builder.build();
@@ -250,45 +214,20 @@ public class ModConfigScreenFactory {
                 .setSaveConsumer(value -> config().utility.disableOnDamage = value)
                 .build();
 
-        BooleanListEntry freezePlayer = entryBuilder.startBooleanToggle(
-                        Component.translatable("freecam.config.utility.freezePlayer.label"),
-                        config().utility.freezePlayer)
-                .setTooltip(
-                        Component.translatable("freecam.config.utility.freezePlayer.tooltip[0]"),
-                        Component.translatable("freecam.config.utility.freezePlayer.tooltip[1]")
-                )
-                .setDefaultValue(defaults().utility.freezePlayer)
-                .setSaveConsumer(value -> config().utility.freezePlayer = value)
-                .build();
-
-        BooleanListEntry allowInteract = entryBuilder.startBooleanToggle(
-                        Component.translatable("freecam.config.utility.interact.allow.label"),
-                        config().utility.allowInteract)
-                .setTooltip(
-                        Component.translatable("freecam.config.utility.interact.allow.tooltip[0]"),
-                        Component.translatable("freecam.config.utility.interact.allow.tooltip[1]")
-                )
-                .setDefaultValue(defaults().utility.allowInteract)
-                .setSaveConsumer(value -> config().utility.allowInteract = value)
-                .build();
-
-        EnumListEntry<ModConfigDTO.InteractionMode> interactionMode = entryBuilder.startEnumSelector(
-                        Component.translatable("freecam.config.utility.interact.mode.label"),
-                        ModConfigDTO.InteractionMode.class,
-                        config().utility.interactionMode)
-                .setEnumNameProvider(value -> Component.translatable("freecam.config.utility.interact.mode." + value.name()))
-                .setTooltip(Component.translatable("freecam.config.utility.interact.mode.tooltip"))
-                .setDefaultValue(defaults().utility.interactionMode)
-                .setSaveConsumer(value -> config().utility.interactionMode = value)
-                .build();
-
-        // Add entries to the sub-category
-        Stream.of(
-                disableOnDamage,
-                freezePlayer,
-                allowInteract,
-                interactionMode
-        ).forEach(builder::add);
+        builder.add(disableOnDamage);
+        if (ModConfig.isFreezePlayerAvailable()) {
+            BooleanListEntry freezePlayer = entryBuilder.startBooleanToggle(
+                            Component.translatable("freecam.config.utility.freezePlayer.label"),
+                            config().utility.freezePlayer)
+                    .setTooltip(
+                            Component.translatable("freecam.config.utility.freezePlayer.tooltip[0]"),
+                            Component.translatable("freecam.config.utility.freezePlayer.tooltip[1]")
+                    )
+                    .setDefaultValue(defaults().utility.freezePlayer)
+                    .setSaveConsumer(value -> config().utility.freezePlayer = value)
+                    .build();
+            builder.add(freezePlayer);
+        }
 
         return builder.build();
     }

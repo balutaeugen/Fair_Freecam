@@ -2,16 +2,12 @@ package net.xolt.freecam.mixins;
 
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.material.FogType;
-import net.xolt.freecam.Freecam;
-import net.xolt.freecam.config.ModConfig;
 import net.xolt.freecam.util.FreeCamera;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //? if <1.21.11 {
 /*import net.minecraft.world.level.BlockGetter;
 *///? } else if <26.1
@@ -49,12 +45,4 @@ public class CameraMixin {
         }
     }
     *///? }
-
-    // Removes the submersion overlay when underwater, in lava, or powdered snow.
-    @Inject(method = "getFluidInCamera", at = @At("HEAD"), cancellable = true)
-    public void onGetSubmersionType(CallbackInfoReturnable<FogType> cir) {
-        if (Freecam.isEnabled() && ModConfig.get().shouldHideSubmersionFog()) {
-            cir.setReturnValue(FogType.NONE);
-        }
-    }
 }

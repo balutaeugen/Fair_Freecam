@@ -12,6 +12,3 @@ toggle = "切換 Fair Freecam"
 
   [key.freecam.config]
   open = "設定 GUI"
-
-  [key.freecam.outlinePlayer]
-  toggle = "Toggle Outline Player"
